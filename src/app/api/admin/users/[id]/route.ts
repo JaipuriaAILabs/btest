@@ -88,7 +88,7 @@ export async function GET(
 
     console.log(`📊 Found ${sessionsSnapshot.size} game sessions`);
 
-    const gameSessions = sessionsSnapshot.docs.map((doc) => {
+    const gameSessions = sessionsSnapshot.docs.map((doc: any) => {
       const data = doc.data();
       console.log(`  Session ${doc.id}: elapsedTime=${data.elapsedTime}, duration=${data.duration}, overallScore=${data.overallScore}`);
       return {
@@ -124,21 +124,39 @@ export async function GET(
     console.log(`📊 Average score calculated: ${averageScore.toFixed(2)}% from ${sessionsWithScores.length} sessions with scores`);
 
     // Get recent activity (last 20 sessions)
-    const recentActivity = gameSessions.slice(0, 20).map((session: any) => ({
-      id: session.id,
-      action: session.caseSolved ? 'game_completed' : 'game_attempted',
-      timestamp: session.startedAt,
-      gameType: session.gameType,
-      score: session.overallScore,
-      metadata: {
-        gameTitle: session.caseTitle,
-        status: session.caseSolved ? 'Solved' : 'Incomplete',
-        hintsUsed: session.hintsUsed || 0,
-      },
-    }));
+    const recentActivity = gameSessions.slice(0, 20).map((session: any) => {
+      // Determine scenario for Critical Thinking Simulation
+      let scenarioLabel = '';
+      if (session.gameType === 'food-safety' && session.caseTitle) {
+        if (session.caseTitle.includes('Penalty Paradox') || session.caseTitle.includes('Ramagundam')) {
+          scenarioLabel = ' (Penalty Paradox)';
+        } else if (session.caseTitle.includes('Maggi')) {
+          scenarioLabel = ' (Maggi Crisis)';
+        }
+      }
+      
+      return {
+        id: session.id,
+        action: session.caseSolved ? 'game_completed' : 'game_attempted',
+        timestamp: session.startedAt,
+        gameType: session.gameType,
+        scenario: scenarioLabel,
+        score: session.overallScore ?? session.score,
+        metadata: {
+          gameTitle: session.caseTitle,
+          status: session.caseSolved ? 'Solved' : 'Incomplete',
+          hintsUsed: session.hintsUsed || session.hints || 0,
+        },
+      };
+    });
 
-    // Calculate statistics by game type
+    // Calculate statistics by game type and scenario
     const gameTypeStats: any = {};
+    const scenarioStats: any = {
+      maggiCrisis: { total: 0, completed: 0, totalScore: 0, avgScore: 0, sessionsWithScores: 0 },
+      penaltyParadox: { total: 0, completed: 0, totalScore: 0, avgScore: 0, sessionsWithScores: 0 }
+    };
+    
     gameSessions.forEach((session: any) => {
       const type = session.gameType || 'unknown';
       if (!gameTypeStats[type]) {
@@ -159,6 +177,27 @@ export async function GET(
         gameTypeStats[type].totalScore += scoreValue;
         gameTypeStats[type].sessionsWithScores = (gameTypeStats[type].sessionsWithScores || 0) + 1;
       }
+      
+      // Track Critical Thinking Simulation scenarios separately
+      if (type === 'food-safety' && session.caseTitle) {
+        let scenarioKey = '';
+        if (session.caseTitle.includes('Penalty Paradox') || session.caseTitle.includes('Ramagundam')) {
+          scenarioKey = 'penaltyParadox';
+        } else if (session.caseTitle.includes('Maggi')) {
+          scenarioKey = 'maggiCrisis';
+        }
+        
+        if (scenarioKey) {
+          scenarioStats[scenarioKey].total += 1;
+          if (session.caseSolved) {
+            scenarioStats[scenarioKey].completed += 1;
+          }
+          if (scoreValue !== undefined && scoreValue !== null && scoreValue > 0) {
+            scenarioStats[scenarioKey].totalScore += scoreValue;
+            scenarioStats[scenarioKey].sessionsWithScores += 1;
+          }
+        }
+      }
     });
 
     // Calculate average scores for each game type
@@ -166,6 +205,15 @@ export async function GET(
       const stats = gameTypeStats[type];
       // Only calculate average from sessions that have scores
       stats.avgScore = (stats.sessionsWithScores && stats.sessionsWithScores > 0)
+        ? stats.totalScore / stats.sessionsWithScores
+        : 0;
+      delete stats.sessionsWithScores; // Remove helper field from final output
+    });
+    
+    // Calculate average scores for each Critical Thinking scenario
+    Object.keys(scenarioStats).forEach((scenario) => {
+      const stats = scenarioStats[scenario];
+      stats.avgScore = (stats.sessionsWithScores > 0)
         ? stats.totalScore / stats.sessionsWithScores
         : 0;
       delete stats.sessionsWithScores; // Remove helper field from final output
@@ -190,6 +238,7 @@ export async function GET(
         averageScore: Math.round(averageScore * 100) / 100,
         completionRate: totalGames > 0 ? Math.round((casesCompleted / totalGames) * 100) : 0,
         gameTypeStats,
+        criticalThinkingScenarios: scenarioStats, // Separate stats for Maggi Crisis and Penalty Paradox
       },
       gameHistory: gameSessions,
       recentActivity,

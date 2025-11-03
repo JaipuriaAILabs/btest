@@ -491,7 +491,7 @@ export default function Home() {
                     </div>
                   </div>
                   
-                  {/* Food Safety card */}
+                  {/* Critical Thinking Simulations card */}
                   <div 
                     className={`rounded-lg border border-[rgb(8,145,178)] ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} cursor-pointer hover:shadow-lg transition overflow-hidden`} 
                     onClick={startFoodSafetySimulation}
@@ -499,7 +499,7 @@ export default function Home() {
                     <div className="relative h-40 w-full">
                       <Image 
                         src="/07_food_safety.png" 
-                        alt="Food Safety" 
+                        alt="Critical Thinking Simulations" 
                         fill
                         className="object-cover"
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 20vw"
@@ -507,9 +507,9 @@ export default function Home() {
                     </div>
                     <div className="p-4">
                       <h3 className="text-sm font-bold mb-2">
-                        Food Safety
+                        Critical Thinking Simulations
                       </h3>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>Critical Thinking</p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>2 Scenarios: Maggi Crisis & Penalty Paradox</p>
                     </div>
                   </div>
                   

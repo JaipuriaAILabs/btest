@@ -12,7 +12,7 @@ const getGameTypeLabel = (gameType: string): string => {
     'fake-news': 'Fake News Detection',
     'chainfail': 'ChainFail Investigation',
     'forensic-audit': 'Forensic Audit',
-    'food-safety': 'Food Safety',
+    'food-safety': 'Critical Thinking Simulation',
     'negotiation': 'Negotiation',
     'financial-negotiation': 'Financial Forensics',
     'powercrisis': 'Power Crisis Simulation',
@@ -48,9 +48,19 @@ export const exportToExcel = (gameHistory: GameSession[], userName: string = 'Us
   try {
     // Prepare data for Excel
     const excelData = gameHistory.map((game, index) => {
+      // Determine scenario for food-safety games
+      let scenarioInfo = '';
+      if (game.gameType === 'food-safety' && game.caseTitle) {
+        if (game.caseTitle.includes('Penalty Paradox') || game.caseTitle.includes('Ramagundam')) {
+          scenarioInfo = ' (Penalty Paradox)';
+        } else if (game.caseTitle.includes('Maggi')) {
+          scenarioInfo = ' (Maggi Crisis)';
+        }
+      }
+      
       const row: any = {
         '#': index + 1,
-        'Game Type': getGameTypeLabel(game.gameType),
+        'Game Type': getGameTypeLabel(game.gameType) + scenarioInfo,
         'Case Title': game.caseTitle || 'N/A',
         'Status': game.caseSolved ? 'Solved' : 'Incomplete',
         'Started At': formatDate(game.startedAt),
@@ -61,14 +71,17 @@ export const exportToExcel = (gameHistory: GameSession[], userName: string = 'Us
 
       // Add 3-parameter scores if available
       if (game.scoreBreakdown) {
+        // Use /5 scale for food-safety (Critical Thinking), /10 for others
+        const maxScore = game.gameType === 'food-safety' ? 5 : 10;
+        
         if (game.scoreBreakdown.parameter1Name && game.scoreBreakdown.parameter1 !== undefined) {
-          row[game.scoreBreakdown.parameter1Name] = `${game.scoreBreakdown.parameter1}/10`;
+          row[game.scoreBreakdown.parameter1Name] = `${game.scoreBreakdown.parameter1}/${maxScore}`;
         }
         if (game.scoreBreakdown.parameter2Name && game.scoreBreakdown.parameter2 !== undefined) {
-          row[game.scoreBreakdown.parameter2Name] = `${game.scoreBreakdown.parameter2}/10`;
+          row[game.scoreBreakdown.parameter2Name] = `${game.scoreBreakdown.parameter2}/${maxScore}`;
         }
-        if (game.scoreBreakdown.parameter3Name && game.scoreBreakdown.parameter3 !== undefined) {
-          row[game.scoreBreakdown.parameter3Name] = `${game.scoreBreakdown.parameter3}/10`;
+        if (game.scoreBreakdown.parameter3Name && game.scoreBreakdown.parameter3 !== undefined && game.scoreBreakdown.parameter3 > 0) {
+          row[game.scoreBreakdown.parameter3Name] = `${game.scoreBreakdown.parameter3}/${maxScore}`;
         }
         if (game.scoreBreakdown.summary) {
           row['Summary'] = game.scoreBreakdown.summary;
@@ -149,9 +162,19 @@ export const exportToPDF = (gameHistory: GameSession[], userName: string = 'User
 
     // Prepare table data
     const tableData = gameHistory.map((game, index) => {
+      // Determine scenario for food-safety games
+      let gameLabel = getGameTypeLabel(game.gameType);
+      if (game.gameType === 'food-safety' && game.caseTitle) {
+        if (game.caseTitle.includes('Penalty Paradox') || game.caseTitle.includes('Ramagundam')) {
+          gameLabel += ' (Penalty Paradox)';
+        } else if (game.caseTitle.includes('Maggi')) {
+          gameLabel += ' (Maggi Crisis)';
+        }
+      }
+      
       const baseRow = [
         (index + 1).toString(),
-        getGameTypeLabel(game.gameType),
+        gameLabel,
         game.caseSolved ? 'Solved' : 'Incomplete',
         formatDate(game.startedAt),
         formatDuration(game.duration),
@@ -197,9 +220,19 @@ export const exportToPDF = (gameHistory: GameSession[], userName: string = 'User
           currentY = 20;
         }
 
+        // Determine scenario for food-safety games
+        let gameLabel = getGameTypeLabel(game.gameType);
+        if (game.gameType === 'food-safety' && game.caseTitle) {
+          if (game.caseTitle.includes('Penalty Paradox') || game.caseTitle.includes('Ramagundam')) {
+            gameLabel += ' (Penalty Paradox)';
+          } else if (game.caseTitle.includes('Maggi')) {
+            gameLabel += ' (Maggi Crisis)';
+          }
+        }
+
         doc.setFontSize(12);
         doc.setFont('helvetica', 'bold');
-        doc.text(`Game ${index + 1}: ${getGameTypeLabel(game.gameType)}`, 14, currentY);
+        doc.text(`Game ${index + 1}: ${gameLabel}`, 14, currentY);
         currentY += 8;
 
         doc.setFontSize(10);
@@ -212,23 +245,24 @@ export const exportToPDF = (gameHistory: GameSession[], userName: string = 'User
 
         // Add 3-parameter scores
         const scoreDetails: string[][] = [];
+        const maxScore = game.gameType === 'food-safety' ? 5 : 10;
 
         if (game.scoreBreakdown.parameter1Name) {
           scoreDetails.push([
             game.scoreBreakdown.parameter1Name,
-            `${game.scoreBreakdown.parameter1}/10`
+            `${game.scoreBreakdown.parameter1}/${maxScore}`
           ]);
         }
         if (game.scoreBreakdown.parameter2Name) {
           scoreDetails.push([
             game.scoreBreakdown.parameter2Name,
-            `${game.scoreBreakdown.parameter2}/10`
+            `${game.scoreBreakdown.parameter2}/${maxScore}`
           ]);
         }
-        if (game.scoreBreakdown.parameter3Name) {
+        if (game.scoreBreakdown.parameter3Name && game.scoreBreakdown.parameter3 > 0) {
           scoreDetails.push([
             game.scoreBreakdown.parameter3Name,
-            `${game.scoreBreakdown.parameter3}/10`
+            `${game.scoreBreakdown.parameter3}/${maxScore}`
           ]);
         }
 
@@ -314,9 +348,19 @@ export const exportSingleGameToPDF = (game: GameSession, userName: string = 'Use
     doc.text('Game Report', 14, 20);
 
     // Add game details
+    // Determine scenario for food-safety games
+    let gameLabel = getGameTypeLabel(game.gameType);
+    if (game.gameType === 'food-safety' && game.caseTitle) {
+      if (game.caseTitle.includes('Penalty Paradox') || game.caseTitle.includes('Ramagundam')) {
+        gameLabel += ' (Penalty Paradox)';
+      } else if (game.caseTitle.includes('Maggi')) {
+        gameLabel += ' (Maggi Crisis)';
+      }
+    }
+    
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    doc.text(getGameTypeLabel(game.gameType), 14, 35);
+    doc.text(gameLabel, 14, 35);
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
@@ -347,23 +391,24 @@ export const exportSingleGameToPDF = (game: GameSession, userName: string = 'Use
       yPos += 8;
 
       const scoreDetails: string[][] = [];
+      const maxScore = game.gameType === 'food-safety' ? 5 : 10;
 
       if (game.scoreBreakdown.parameter1Name) {
         scoreDetails.push([
           game.scoreBreakdown.parameter1Name,
-          `${game.scoreBreakdown.parameter1}/10`
+          `${game.scoreBreakdown.parameter1}/${maxScore}`
         ]);
       }
       if (game.scoreBreakdown.parameter2Name) {
         scoreDetails.push([
           game.scoreBreakdown.parameter2Name,
-          `${game.scoreBreakdown.parameter2}/10`
+          `${game.scoreBreakdown.parameter2}/${maxScore}`
         ]);
       }
-      if (game.scoreBreakdown.parameter3Name) {
+      if (game.scoreBreakdown.parameter3Name && game.scoreBreakdown.parameter3 > 0) {
         scoreDetails.push([
           game.scoreBreakdown.parameter3Name,
-          `${game.scoreBreakdown.parameter3}/10`
+          `${game.scoreBreakdown.parameter3}/${maxScore}`
         ]);
       }
 

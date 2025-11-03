@@ -53,7 +53,7 @@ export default function GameHistoryPage() {
       : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200';
   };
 
-  const getGameTypeLabel = (gameType: string) => {
+  const getGameTypeLabel = (gameType: string, caseTitle?: string) => {
     const labels: Record<string, string> = {
       'quick': 'Quick Investigation',
       'simulation': 'POSH Simulation',
@@ -61,12 +61,24 @@ export default function GameHistoryPage() {
       'fake-news': 'Fake News Detection',
       'chainfail': 'ChainFail Investigation',
       'forensic-audit': 'Forensic Audit',
-      'food-safety': 'Food Safety',
+      'food-safety': 'Critical Thinking Simulation',
       'negotiation': 'Negotiation',
       'financial-negotiation': 'Financial Forensics',
       'powercrisis': 'Power Crisis Simulation'
     };
-    return labels[gameType] || gameType;
+    
+    let label = labels[gameType] || gameType;
+    
+    // Add scenario info for Critical Thinking Simulation
+    if (gameType === 'food-safety' && caseTitle) {
+      if (caseTitle.includes('Penalty Paradox') || caseTitle.includes('Ramagundam')) {
+        label += ' (Penalty Paradox)';
+      } else if (caseTitle.includes('Maggi')) {
+        label += ' (Maggi Crisis)';
+      }
+    }
+    
+    return label;
   };
 
   // Helper function to strip HTML tags and format analysis text
@@ -268,13 +280,13 @@ export default function GameHistoryPage() {
                 {gameHistory.map((game) => (
                   <div key={game.id} className="p-6 hover:bg-gray-700/50 transition-colors">
                     <div className="flex items-center justify-between">
-                      <div className="flex-1">
+                        <div className="flex-1">
                         <div className="flex items-center space-x-4">
                           <div>
                             <h3 className="text-lg font-medium text-sky-100">
-                              {game.caseTitle || getGameTypeLabel(game.gameType)}
+                              {game.caseTitle || getGameTypeLabel(game.gameType, game.caseTitle)}
                             </h3>
-                            <p className="text-sm text-gray-400">{getGameTypeLabel(game.gameType)}</p>
+                            <p className="text-sm text-gray-400">{getGameTypeLabel(game.gameType, game.caseTitle)}</p>
                           </div>
                           <div className="flex space-x-2">
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(game.caseSolved)}`}>
@@ -325,7 +337,7 @@ export default function GameHistoryPage() {
               {/* Modal Header */}
               <div className="sticky top-0 bg-gray-800 border-b border-gray-700 p-6 flex justify-between items-center">
                 <h2 className="text-2xl font-bold text-sky-200">
-                  {selectedGame.caseTitle || getGameTypeLabel(selectedGame.gameType)}
+                  {selectedGame.caseTitle || getGameTypeLabel(selectedGame.gameType, selectedGame.caseTitle)}
                 </h2>
                 <div className="flex items-center gap-3">
                   <button
@@ -377,19 +389,25 @@ export default function GameHistoryPage() {
                       {selectedGame.scoreBreakdown.parameter1Name && (
                         <div className="bg-gray-800 p-4 rounded-lg text-center">
                           <p className="text-sm text-gray-400 mb-2">{selectedGame.scoreBreakdown.parameter1Name}</p>
-                          <p className="text-3xl font-bold text-purple-400">{selectedGame.scoreBreakdown.parameter1}/10</p>
+                          <p className="text-3xl font-bold text-purple-400">
+                            {selectedGame.scoreBreakdown.parameter1}/{selectedGame.gameType === 'food-safety' ? '5' : '10'}
+                          </p>
                         </div>
                       )}
                       {selectedGame.scoreBreakdown.parameter2Name && (
                         <div className="bg-gray-800 p-4 rounded-lg text-center">
                           <p className="text-sm text-gray-400 mb-2">{selectedGame.scoreBreakdown.parameter2Name}</p>
-                          <p className="text-3xl font-bold text-blue-400">{selectedGame.scoreBreakdown.parameter2}/10</p>
+                          <p className="text-3xl font-bold text-blue-400">
+                            {selectedGame.scoreBreakdown.parameter2}/{selectedGame.gameType === 'food-safety' ? '5' : '10'}
+                          </p>
                         </div>
                       )}
-                      {selectedGame.scoreBreakdown.parameter3Name && (
+                      {selectedGame.scoreBreakdown.parameter3Name && selectedGame.scoreBreakdown.parameter3 > 0 && (
                         <div className="bg-gray-800 p-4 rounded-lg text-center">
                           <p className="text-sm text-gray-400 mb-2">{selectedGame.scoreBreakdown.parameter3Name}</p>
-                          <p className="text-3xl font-bold text-green-400">{selectedGame.scoreBreakdown.parameter3}/10</p>
+                          <p className="text-3xl font-bold text-green-400">
+                            {selectedGame.scoreBreakdown.parameter3}/{selectedGame.gameType === 'food-safety' ? '5' : '10'}
+                          </p>
                         </div>
                       )}
                     </div>

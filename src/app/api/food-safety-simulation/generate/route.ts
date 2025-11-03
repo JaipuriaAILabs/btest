@@ -3,9 +3,14 @@ import { CRITICAL_THINKING_SIMULATION_PROMPT } from '@/utils/prompts';
 
 export async function POST(request: NextRequest) {
   try {
-    const { action } = await request.json();
+    const { action, scenario } = await request.json();
     
     if (action === 'start_simulation') {
+      // Determine which scenario prompt to use
+      const systemPrompt = scenario === 'penalty_paradox'
+        ? `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 2: The Penalty Paradox. You are the GMA Executive Member, and the user is the Executive Director of NTPC Operations.`
+        : `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
+      
       const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -18,7 +23,7 @@ export async function POST(request: NextRequest) {
           messages: [
             {
               role: 'system',
-              content: CRITICAL_THINKING_SIMULATION_PROMPT
+              content: systemPrompt
             },
             {
               role: 'user',
@@ -40,9 +45,17 @@ export async function POST(request: NextRequest) {
       // Extract the opening statement from the AI response
       const openingStatement = content;
       
+      // Determine case title and scenario based on selected scenario
+      const caseTitle = scenario === 'penalty_paradox' 
+        ? 'The Penalty Paradox - Ramagundam Crisis 2024'
+        : 'Maggi Crisis 2015';
+      const scenarioDesc = scenario === 'penalty_paradox'
+        ? 'Power Plant Regulatory Challenge'
+        : 'Food Safety Regulatory Challenge';
+      
       return NextResponse.json({
-        caseTitle: 'Maggi Crisis 2015',
-        scenario: 'Food Safety Regulatory Challenge',
+        caseTitle: caseTitle,
+        scenario: scenarioDesc,
         openingStatement: openingStatement,
         success: true
       });

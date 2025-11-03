@@ -156,21 +156,53 @@ export default function UserDashboardPage() {
     }
   };
 
-  const getGameTypeName = (gameType: string) => {
+  const getGameTypeName = (gameType: string, caseTitle?: string) => {
+    let name = '';
     switch (gameType) {
       case 'quick':
-        return 'Quick Investigation';
+        name = 'Quick Investigation';
+        break;
       case 'simulation':
-        return 'Complex Investigation';
+        name = 'Complex Investigation';
+        break;
       case 'hospital':
-        return 'Crisis Response';
+        name = 'Crisis Response';
+        break;
       case 'fake-news':
-        return 'Information Scrutiny';
+        name = 'Information Scrutiny';
+        break;
       case 'chainfail':
-        return 'Chain Analysis';
+        name = 'Chain Analysis';
+        break;
+      case 'food-safety':
+        name = 'Critical Thinking';
+        break;
+      case 'forensic-audit':
+        name = 'Forensic Audit';
+        break;
+      case 'negotiation':
+        name = 'Negotiation';
+        break;
+      case 'financial-negotiation':
+        name = 'Financial Forensics';
+        break;
+      case 'powercrisis':
+        name = 'Power Crisis';
+        break;
       default:
-        return gameType;
+        name = gameType;
     }
+    
+    // Add scenario info for Critical Thinking games
+    if (gameType === 'food-safety' && caseTitle) {
+      if (caseTitle.includes('Penalty Paradox') || caseTitle.includes('Ramagundam')) {
+        name += ' (Penalty Paradox)';
+      } else if (caseTitle.includes('Maggi')) {
+        name += ' (Maggi Crisis)';
+      }
+    }
+    
+    return name;
   };
 
   if (loading) {
@@ -324,7 +356,7 @@ export default function UserDashboardPage() {
                       <div className={`w-2 h-2 rounded-full mt-2 ${session.caseSolved ? 'bg-green-500' : 'bg-gray-500'}`}></div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-white">
-                          {getGameTypeName(session.gameType)}
+                          {getGameTypeName(session.gameType, session.caseTitle)}
                         </p>
                         <p className="text-xs text-gray-400 mt-1">
                           {formatDuration((session as any).elapsedTime || session.duration * 60)} • {new Date(session.startedAt).toLocaleDateString()}
