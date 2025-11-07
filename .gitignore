@@ -107,8 +107,6 @@ caseCache.json
 caseCache.json/
 
 # Documentation and reports
-report/
-report
 temperory/
 Temperory/
 readme project.md
@@ -170,3 +168,6 @@ Thumbs.db
 *.temp
 
 .vercel
+
+docs
+docs/

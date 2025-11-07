@@ -55,7 +55,7 @@ export default function GroupDashboardPage() {
 
   const exportToCSV = () => {
     if (!groupStats) return;
-    
+
     const csvData = [
       ['User Name', 'Email', 'Total Playtime (minutes)', 'Games Played'],
       ...groupStats.topUsers.map(user => [
@@ -65,7 +65,7 @@ export default function GroupDashboardPage() {
         (user.gamesPlayed || 0).toString()
       ])
     ];
-    
+
     const csvContent = csvData.map(row => row.join(',')).join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
@@ -74,6 +74,18 @@ export default function GroupDashboardPage() {
     a.download = `${groupStats.organizationName}_group_stats.csv`;
     a.click();
     window.URL.revokeObjectURL(url);
+  };
+
+  const downloadOrgReport = () => {
+    if (!groupStats?.organizationName) return;
+  
+    const fileName = `${groupStats.organizationName}_OrgReport.xlsx`;
+    const reportPath = `/reports/${fileName}`;
+  
+    const a = document.createElement('a');
+    a.href = reportPath;
+    a.download = fileName;
+    a.click();
   };
 
   if (loading) {
@@ -154,6 +166,13 @@ export default function GroupDashboardPage() {
                 >
                   <DownloadIcon className="w-5 h-5 mr-2" />
                   Export CSV
+                </button>
+                <button
+                  onClick={downloadOrgReport}
+                  className="inline-flex items-center px-4 py-2 bg-blue-800 bg-opacity-20 hover:bg-opacity-30 rounded-lg transition-colors"
+                >
+                  <DownloadIcon className="w-5 h-5 mr-2" />
+                  Org Report
                 </button>
                 <Link
                   href="/"
