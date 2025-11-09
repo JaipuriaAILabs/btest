@@ -51,8 +51,12 @@ export const exportToExcel = (gameHistory: GameSession[], userName: string = 'Us
       // Determine scenario for food-safety games
       let scenarioInfo = '';
       if (game.gameType === 'food-safety' && game.caseTitle) {
-        if (game.caseTitle.includes('Penalty Paradox') || game.caseTitle.includes('Ramagundam')) {
-          scenarioInfo = ' (Penalty Paradox)';
+        if (game.caseTitle.includes('Stranded Asset') || game.caseTitle.includes('Korba')) {
+          scenarioInfo = ' (Stranded Asset)';
+        } else if (game.caseTitle.includes('Reliability Paradox') || game.caseTitle.includes('Vindyachal')) {
+          scenarioInfo = ' (Reliability Paradox)';
+        } else if (game.caseTitle.includes('Compliance Crucible') || game.caseTitle.includes('Farakka') || game.caseTitle.includes('CERC')) {
+          scenarioInfo = ' (Compliance Crucible)';
         } else if (game.caseTitle.includes('Maggi')) {
           scenarioInfo = ' (Maggi Crisis)';
         }
@@ -71,8 +75,8 @@ export const exportToExcel = (gameHistory: GameSession[], userName: string = 'Us
 
       // Add 3-parameter scores if available
       if (game.scoreBreakdown) {
-        // Use /5 scale for food-safety (Critical Thinking), /10 for others
-        const maxScore = game.gameType === 'food-safety' ? 5 : 10;
+        // Use /5 scale for Maggi, /10 for NTPC scenarios, /10 for others
+        const maxScore = (game.gameType === 'food-safety' && game.caseTitle?.includes('Maggi')) ? 5 : 10;
         
         if (game.scoreBreakdown.parameter1Name && game.scoreBreakdown.parameter1 !== undefined) {
           row[game.scoreBreakdown.parameter1Name] = `${game.scoreBreakdown.parameter1}/${maxScore}`;
@@ -165,8 +169,12 @@ export const exportToPDF = (gameHistory: GameSession[], userName: string = 'User
       // Determine scenario for food-safety games
       let gameLabel = getGameTypeLabel(game.gameType);
       if (game.gameType === 'food-safety' && game.caseTitle) {
-        if (game.caseTitle.includes('Penalty Paradox') || game.caseTitle.includes('Ramagundam')) {
-          gameLabel += ' (Penalty Paradox)';
+        if (game.caseTitle.includes('Stranded Asset') || game.caseTitle.includes('Korba')) {
+          gameLabel += ' (Stranded Asset)';
+        } else if (game.caseTitle.includes('Reliability Paradox') || game.caseTitle.includes('Vindyachal')) {
+          gameLabel += ' (Reliability Paradox)';
+        } else if (game.caseTitle.includes('Compliance Crucible') || game.caseTitle.includes('Farakka') || game.caseTitle.includes('CERC')) {
+          gameLabel += ' (Compliance Crucible)';
         } else if (game.caseTitle.includes('Maggi')) {
           gameLabel += ' (Maggi Crisis)';
         }
@@ -223,8 +231,12 @@ export const exportToPDF = (gameHistory: GameSession[], userName: string = 'User
         // Determine scenario for food-safety games
         let gameLabel = getGameTypeLabel(game.gameType);
         if (game.gameType === 'food-safety' && game.caseTitle) {
-          if (game.caseTitle.includes('Penalty Paradox') || game.caseTitle.includes('Ramagundam')) {
-            gameLabel += ' (Penalty Paradox)';
+          if (game.caseTitle.includes('Stranded Asset') || game.caseTitle.includes('Korba')) {
+            gameLabel += ' (Stranded Asset)';
+          } else if (game.caseTitle.includes('Reliability Paradox') || game.caseTitle.includes('Vindyachal')) {
+            gameLabel += ' (Reliability Paradox)';
+          } else if (game.caseTitle.includes('Compliance Crucible') || game.caseTitle.includes('Farakka') || game.caseTitle.includes('CERC')) {
+            gameLabel += ' (Compliance Crucible)';
           } else if (game.caseTitle.includes('Maggi')) {
             gameLabel += ' (Maggi Crisis)';
           }
@@ -245,7 +257,7 @@ export const exportToPDF = (gameHistory: GameSession[], userName: string = 'User
 
         // Add 3-parameter scores
         const scoreDetails: string[][] = [];
-        const maxScore = game.gameType === 'food-safety' ? 5 : 10;
+        const maxScore = (game.gameType === 'food-safety' && game.caseTitle?.includes('Maggi')) ? 5 : 10;
 
         if (game.scoreBreakdown.parameter1Name) {
           scoreDetails.push([
@@ -351,8 +363,12 @@ export const exportSingleGameToPDF = (game: GameSession, userName: string = 'Use
     // Determine scenario for food-safety games
     let gameLabel = getGameTypeLabel(game.gameType);
     if (game.gameType === 'food-safety' && game.caseTitle) {
-      if (game.caseTitle.includes('Penalty Paradox') || game.caseTitle.includes('Ramagundam')) {
-        gameLabel += ' (Penalty Paradox)';
+      if (game.caseTitle.includes('Stranded Asset') || game.caseTitle.includes('Korba')) {
+        gameLabel += ' (Stranded Asset)';
+      } else if (game.caseTitle.includes('Reliability Paradox') || game.caseTitle.includes('Vindyachal')) {
+        gameLabel += ' (Reliability Paradox)';
+      } else if (game.caseTitle.includes('Compliance Crucible') || game.caseTitle.includes('Farakka') || game.caseTitle.includes('CERC')) {
+        gameLabel += ' (Compliance Crucible)';
       } else if (game.caseTitle.includes('Maggi')) {
         gameLabel += ' (Maggi Crisis)';
       }
@@ -391,7 +407,7 @@ export const exportSingleGameToPDF = (game: GameSession, userName: string = 'Use
       yPos += 8;
 
       const scoreDetails: string[][] = [];
-      const maxScore = game.gameType === 'food-safety' ? 5 : 10;
+      const maxScore = (game.gameType === 'food-safety' && game.caseTitle?.includes('Maggi')) ? 5 : 10;
 
       if (game.scoreBreakdown.parameter1Name) {
         scoreDetails.push([

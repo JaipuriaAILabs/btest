@@ -128,8 +128,12 @@ export async function GET(
       // Determine scenario for Critical Thinking Simulation
       let scenarioLabel = '';
       if (session.gameType === 'food-safety' && session.caseTitle) {
-        if (session.caseTitle.includes('Penalty Paradox') || session.caseTitle.includes('Ramagundam')) {
-          scenarioLabel = ' (Penalty Paradox)';
+        if (session.caseTitle.includes('Stranded Asset') || session.caseTitle.includes('Korba')) {
+          scenarioLabel = ' (Stranded Asset)';
+        } else if (session.caseTitle.includes('Reliability Paradox') || session.caseTitle.includes('Vindyachal')) {
+          scenarioLabel = ' (Reliability Paradox)';
+        } else if (session.caseTitle.includes('Compliance Crucible') || session.caseTitle.includes('Farakka') || session.caseTitle.includes('CERC')) {
+          scenarioLabel = ' (Compliance Crucible)';
         } else if (session.caseTitle.includes('Maggi')) {
           scenarioLabel = ' (Maggi Crisis)';
         }
@@ -154,7 +158,9 @@ export async function GET(
     const gameTypeStats: any = {};
     const scenarioStats: any = {
       maggiCrisis: { total: 0, completed: 0, totalScore: 0, avgScore: 0, sessionsWithScores: 0 },
-      penaltyParadox: { total: 0, completed: 0, totalScore: 0, avgScore: 0, sessionsWithScores: 0 }
+      strandedAsset: { total: 0, completed: 0, totalScore: 0, avgScore: 0, sessionsWithScores: 0 },
+      reliabilityParadox: { total: 0, completed: 0, totalScore: 0, avgScore: 0, sessionsWithScores: 0 },
+      complianceCrucible: { total: 0, completed: 0, totalScore: 0, avgScore: 0, sessionsWithScores: 0 }
     };
     
     gameSessions.forEach((session: any) => {
@@ -181,8 +187,12 @@ export async function GET(
       // Track Critical Thinking Simulation scenarios separately
       if (type === 'food-safety' && session.caseTitle) {
         let scenarioKey = '';
-        if (session.caseTitle.includes('Penalty Paradox') || session.caseTitle.includes('Ramagundam')) {
-          scenarioKey = 'penaltyParadox';
+        if (session.caseTitle.includes('Stranded Asset') || session.caseTitle.includes('Korba')) {
+          scenarioKey = 'strandedAsset';
+        } else if (session.caseTitle.includes('Reliability Paradox') || session.caseTitle.includes('Vindyachal')) {
+          scenarioKey = 'reliabilityParadox';
+        } else if (session.caseTitle.includes('Compliance Crucible') || session.caseTitle.includes('Farakka') || session.caseTitle.includes('CERC')) {
+          scenarioKey = 'complianceCrucible';
         } else if (session.caseTitle.includes('Maggi')) {
           scenarioKey = 'maggiCrisis';
         }

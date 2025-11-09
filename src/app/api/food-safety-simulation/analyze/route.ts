@@ -6,12 +6,28 @@ export async function POST(request: NextRequest) {
     const { action, input, currentRound, interactions, caseTitle, scenario } = await request.json();
     
     // Determine system prompt based on scenario
-    const systemPrompt = scenario === 'penalty_paradox'
-      ? `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 2: The Penalty Paradox. You are the GMA Executive Member, and the user is the Executive Director of NTPC Operations.`
-      : `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
+    let systemPrompt = '';
+    let maxRounds = 4; // default for Maggi (5 total rounds: 0-4)
+    let userRole = 'CEO';
     
-    const maxRounds = scenario === 'penalty_paradox' ? 11 : 4; // 12 total rounds for penalty paradox (0-11), 5 for maggi (0-4)
-    const userRole = scenario === 'penalty_paradox' ? 'ED' : 'CEO';
+    if (scenario === 'stranded_asset') {
+      systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 2: The Stranded Asset Conundrum. You are the Head of the NTPC RE Investment Board, and the user is the Executive Director of Planning & Strategy.`;
+      maxRounds = 5; // 6 total rounds (0-5)
+      userRole = 'ED (Planning & Strategy)';
+    } else if (scenario === 'reliability_paradox') {
+      systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 3: Reliability Paradox. You are the Executive Director (Commercial & Regulatory) from NTPC Corporate Centre, and the user is the Executive Director of Operations, NTPC Vindyachal STPS.`;
+      maxRounds = 5; // 6 total rounds (0-5)
+      userRole = 'ED (Operations)';
+    } else if (scenario === 'compliance_crucible') {
+      systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 4: The Compliance Crucible. You are the Head of the CERC Audit Team, and the user is the Executive Director of Commercial Operations, NTPC Corporate Centre.`;
+      maxRounds = 5; // 6 total rounds (0-5)
+      userRole = 'ED (Commercial Operations)';
+    } else {
+      // Default to Maggi Crisis
+      systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
+      maxRounds = 4; // 5 total rounds (0-4)
+      userRole = 'CEO';
+    }
     
     if (action === 'get_hint') {
       const hintResponse = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -65,7 +81,7 @@ export async function POST(request: NextRequest) {
 
     // Add conversation history
     interactions.forEach((interaction: any) => {
-      const isRegulator = interaction.type === 'fssai' || interaction.type === 'gma';
+      const isRegulator = interaction.type === 'fssai' || interaction.type === 're_board' || interaction.type === 'corp_ed' || interaction.type === 'cerc';
       contextMessages.push({
         role: isRegulator ? 'assistant' : 'user',
         content: interaction.content
@@ -112,27 +128,75 @@ export async function POST(request: NextRequest) {
     
     if (gameEnded) {
       // Generate final assessment based on scenario
-      const assessmentPrompt = scenario === 'penalty_paradox'
-        ? `You are evaluating an Executive Director's performance in a critical thinking simulation. The ED was defending NTPC against GMA's ₹500 Crore penalty for a power plant trip. Provide a detailed assessment in this exact format:
+      let assessmentPrompt = '';
+      let scoreScale = '/5'; // default for Maggi
+      
+      if (scenario === 'stranded_asset') {
+        scoreScale = '/10';
+        assessmentPrompt = `You are evaluating an Executive Director (Planning & Strategy)'s performance in a critical thinking simulation. The ED was defending a ₹2,000 Crore R&M proposal against the RE Investment Board's challenge. Provide a detailed assessment in this exact format:
 
 End of the game.
 Feedback and Reflection
 Summary of User's Questioning Approach:
 • [Detailed analysis of what they did well and what they missed]
-• [Specific points about their questioning strategy]
+• [Specific points about their questioning strategy regarding LCOE, grid stability, and system value]
 
 Insightfulness of User's Questions:
 • [Analysis of question depth and quality]
 • [Specific examples of good or missed opportunities]
-• Insightful Questions: X/5
+• Insightful Questions: X/10
 
 Evaluation of Evidence:
-• [How well they analyzed and challenged the technical evidence]
+• [How well they analyzed and challenged the financial and technical evidence]
 • [What they accepted vs what they should have questioned]
-• Evidence Evaluation: X/5
+• Evidence Evaluation: X/10
 
-Overall, [provide constructive feedback for improvement]`
-        : `You are evaluating a CEO's performance in a critical thinking simulation. The CEO was defending against FSSAI's ban on Maggi noodles. Provide a detailed assessment in this exact format:
+Overall, [provide constructive feedback for improvement]`;
+      } else if (scenario === 'reliability_paradox') {
+        scoreScale = '/10';
+        assessmentPrompt = `You are evaluating an Executive Director (Operations)'s performance in a critical thinking simulation. The ED was defending against a ₹750 Crore penalty from Corporate Centre for a unit trip. Provide a detailed assessment in this exact format:
+
+End of the game.
+Feedback and Reflection
+Summary of User's Questioning Approach:
+• [Detailed analysis of what they did well and what they missed]
+• [Specific points about their questioning strategy regarding causality and maintenance compliance]
+
+Insightfulness of User's Questions:
+• [Analysis of question depth and quality]
+• [Specific examples of good or missed opportunities]
+• Insightful Questions: X/10
+
+Evaluation of Evidence:
+• [How well they analyzed and challenged the operational and technical evidence]
+• [What they accepted vs what they should have questioned]
+• Evidence Evaluation: X/10
+
+Overall, [provide constructive feedback for improvement]`;
+      } else if (scenario === 'compliance_crucible') {
+        scoreScale = '/10';
+        assessmentPrompt = `You are evaluating an Executive Director (Commercial Operations)'s performance in a critical thinking simulation. The ED was defending against a ₹500 Crore CERC penalty for AC breach. Provide a detailed assessment in this exact format:
+
+End of the game.
+Feedback and Reflection
+Summary of User's Questioning Approach:
+• [Detailed analysis of what they did well and what they missed]
+• [Specific points about their questioning strategy regarding methodology and data assumptions]
+
+Insightfulness of User's Questions:
+• [Analysis of question depth and quality]
+• [Specific examples of good or missed opportunities]
+• Insightful Questions: X/10
+
+Evaluation of Evidence:
+• [How well they analyzed and challenged the regulatory and financial evidence]
+• [What they accepted vs what they should have questioned]
+• Evidence Evaluation: X/10
+
+Overall, [provide constructive feedback for improvement]`;
+      } else {
+        scoreScale = '/5';
+        assessmentPrompt = `You are evaluating a CEO's performance in a critical thinking simulation. The CEO was defending against FSSAI's ban on Maggi noodles. Provide a detailed assessment in this exact format:
 
 End of the game.
 Feedback and Reflection
@@ -151,6 +215,7 @@ Evaluation of Evidence:
 • Evidence Evaluation: X/5
 
 Overall, [provide constructive feedback for improvement]`;
+      }
 
       const assessmentResponse = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
@@ -180,20 +245,28 @@ Overall, [provide constructive feedback for improvement]`;
         const assessmentData = await assessmentResponse.json();
         const assessment = assessmentData.choices[0].message.content;
         
-        // Extract scores from the assessment
-        const insightfulnessMatch = assessment.match(/Insightful Questions:\s*(\d+)\/5/);
-        const evidenceMatch = assessment.match(/Evidence Evaluation:\s*(\d+)\/5/);
+        // Extract scores from the assessment - handle both /5 and /10 scales
+        const insightfulnessMatch = assessment.match(/Insightful Questions:\s*(\d+)\/(5|10)/);
+        const evidenceMatch = assessment.match(/Evidence Evaluation:\s*(\d+)\/(5|10)/);
         
+        const defaultScore = scoreScale === '/10' ? 5 : 2;
         scores = {
-          insightfulness: insightfulnessMatch ? parseInt(insightfulnessMatch[1]) : 2,
-          evidenceEvaluation: evidenceMatch ? parseInt(evidenceMatch[1]) : 2
+          insightfulness: insightfulnessMatch ? parseInt(insightfulnessMatch[1]) : defaultScore,
+          evidenceEvaluation: evidenceMatch ? parseInt(evidenceMatch[1]) : defaultScore
         };
         
-        // Set verdict based on scenario
-        if (scenario === 'penalty_paradox') {
-          finalVerdict = scores.insightfulness + scores.evidenceEvaluation >= 8 ? 'penalty_reduced' : 'penalty_enforced';
+        // Set verdict based on scenario - NTPC scenarios require higher total score (16/20 = 80%)
+        const totalScore = scores.insightfulness + scores.evidenceEvaluation;
+        
+        if (scenario === 'stranded_asset') {
+          finalVerdict = totalScore >= 16 ? 'rm_approved' : 'rm_rejected';
+        } else if (scenario === 'reliability_paradox') {
+          finalVerdict = totalScore >= 16 ? 'sanctions_reduced' : 'sanctions_enforced';
+        } else if (scenario === 'compliance_crucible') {
+          finalVerdict = totalScore >= 16 ? 'penalty_reduced' : 'penalty_enforced';
         } else {
-          finalVerdict = scores.insightfulness + scores.evidenceEvaluation >= 8 ? 'ban_lifted' : 'ban_upheld';
+          // Maggi scenario (out of 10 total, need 8+)
+          finalVerdict = totalScore >= 8 ? 'ban_lifted' : 'ban_upheld';
         }
         
         finalStatement = assessment;

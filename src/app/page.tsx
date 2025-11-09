@@ -509,7 +509,7 @@ export default function Home() {
                       <h3 className="text-sm font-bold mb-2">
                         Critical Thinking Simulations
                       </h3>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>2 Scenarios: Maggi Crisis & Penalty Paradox</p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>Multiple Scenarios</p>
                     </div>
                   </div>
                   

@@ -14,9 +14,9 @@ import { useAuth } from '@/contexts/AuthContext';
 interface FoodSafetyState {
   caseTitle: string;
   scenario: string;
-  selectedScenario?: 'maggi' | 'penalty_paradox';
+  selectedScenario?: 'maggi' | 'stranded_asset' | 'reliability_paradox' | 'compliance_crucible';
   interactions: Array<{
-    type: 'fssai' | 'ceo' | 'gma' | 'ed';
+    type: 'fssai' | 'ceo' | 're_board' | 'corp_ed' | 'cerc' | 'ed_planning' | 'ed_operations' | 'ed_commercial';
     content: string;
     timestamp: Date;
   }>;
@@ -25,7 +25,7 @@ interface FoodSafetyState {
   gameStarted: boolean;
   gameEnded: boolean;
   scenarioSelected: boolean;
-  finalVerdict?: 'ban_lifted' | 'ban_upheld' | 'penalty_reduced' | 'penalty_enforced';
+  finalVerdict?: 'ban_lifted' | 'ban_upheld' | 'rm_approved' | 'rm_rejected' | 'sanctions_reduced' | 'sanctions_enforced' | 'penalty_reduced' | 'penalty_enforced';
   scores?: {
     insightfulness: number;
     evidenceEvaluation: number;
@@ -58,8 +58,11 @@ export default function FoodSafetySimulationClientPage() {
     setMounted(true);
   }, []);
 
-  const selectScenario = (scenario: 'maggi' | 'penalty_paradox') => {
-    const maxRounds = scenario === 'penalty_paradox' ? 12 : 5;
+  const selectScenario = (scenario: 'maggi' | 'stranded_asset' | 'reliability_paradox' | 'compliance_crucible') => {
+    let maxRounds = 5; // default for Maggi
+    if (scenario === 'stranded_asset' || scenario === 'reliability_paradox' || scenario === 'compliance_crucible') {
+      maxRounds = 6; // all NTPC scenarios have 6 rounds
+    }
     setGameState(prev => ({
       ...prev,
       selectedScenario: scenario,
@@ -99,7 +102,15 @@ export default function FoodSafetySimulationClientPage() {
         setSessionStartTime(startTime);
         console.log('✅ Food safety simulation session started after AI response');
         
-        const interactionType = gameState.selectedScenario === 'penalty_paradox' ? 'gma' : 'fssai';
+        // Determine interaction type based on scenario
+        let interactionType: 'fssai' | 're_board' | 'corp_ed' | 'cerc' = 'fssai';
+        if (gameState.selectedScenario === 'stranded_asset') {
+          interactionType = 're_board';
+        } else if (gameState.selectedScenario === 'reliability_paradox') {
+          interactionType = 'corp_ed';
+        } else if (gameState.selectedScenario === 'compliance_crucible') {
+          interactionType = 'cerc';
+        }
         
         setGameState(prev => ({
           ...prev,
@@ -107,7 +118,7 @@ export default function FoodSafetySimulationClientPage() {
           scenario: data.scenario,
           interactions: [
             {
-              type: interactionType as any,
+              type: interactionType,
               content: data.openingStatement,
               timestamp: new Date()
             }
@@ -147,18 +158,30 @@ export default function FoodSafetySimulationClientPage() {
       if (response.ok) {
         const data = await response.json();
         
-        const userType = gameState.selectedScenario === 'penalty_paradox' ? 'ed' : 'ceo';
-        const responseType = gameState.selectedScenario === 'penalty_paradox' ? 'gma' : 'fssai';
+        // Determine user and response types based on scenario
+        let userType: 'ceo' | 'ed_planning' | 'ed_operations' | 'ed_commercial' = 'ceo';
+        let responseType: 'fssai' | 're_board' | 'corp_ed' | 'cerc' = 'fssai';
+        
+        if (gameState.selectedScenario === 'stranded_asset') {
+          userType = 'ed_planning';
+          responseType = 're_board';
+        } else if (gameState.selectedScenario === 'reliability_paradox') {
+          userType = 'ed_operations';
+          responseType = 'corp_ed';
+        } else if (gameState.selectedScenario === 'compliance_crucible') {
+          userType = 'ed_commercial';
+          responseType = 'cerc';
+        }
         
         const newInteractions = [
           ...gameState.interactions,
           {
-            type: userType as any,
+            type: userType,
             content: input || userInput || action,
             timestamp: new Date()
           },
           {
-            type: responseType as any,
+            type: responseType,
             content: data.fssaiResponse,
             timestamp: new Date()
           }
@@ -186,8 +209,10 @@ export default function FoodSafetySimulationClientPage() {
           }
           
           try {
+            // NTPC scenarios score out of 10, Maggi out of 5
+            const maxScore = gameState.selectedScenario === 'maggi' ? 10 : 20; // 2 parameters: either 5+5 or 10+10
             const totalScore = data.scores ?
-              ((data.scores.insightfulness + data.scores.evidenceEvaluation) / 10) * 100 : 50;
+              ((data.scores.insightfulness + data.scores.evidenceEvaluation) / maxScore) * 100 : 50;
             // Consider game completed (not necessarily "solved") if they finished all rounds
             const caseSolved = totalScore >= 0; // Any score means they completed the game
 
@@ -245,14 +270,22 @@ export default function FoodSafetySimulationClientPage() {
 
       if (response.ok) {
         const data = await response.json();
-        const responseType = gameState.selectedScenario === 'penalty_paradox' ? 'gma' : 'fssai';
+        // Determine response type based on scenario
+        let responseType: 'fssai' | 're_board' | 'corp_ed' | 'cerc' = 'fssai';
+        if (gameState.selectedScenario === 'stranded_asset') {
+          responseType = 're_board';
+        } else if (gameState.selectedScenario === 'reliability_paradox') {
+          responseType = 'corp_ed';
+        } else if (gameState.selectedScenario === 'compliance_crucible') {
+          responseType = 'cerc';
+        }
         
         setGameState(prev => ({
           ...prev,
           interactions: [
             ...prev.interactions,
             {
-              type: responseType as any,
+              type: responseType,
               content: data.fssaiResponse,
               timestamp: new Date()
             }
@@ -305,145 +338,188 @@ export default function FoodSafetySimulationClientPage() {
               Critical Thinking Simulation
             </h1>
             <p className="text-lg text-cyan-700 dark:text-cyan-300">
-              {gameState.selectedScenario === 'penalty_paradox' 
-                ? 'The Penalty Paradox | NTPC Executive Training'
+              {gameState.selectedScenario === 'stranded_asset' 
+                ? 'The Stranded Asset Conundrum | NTPC Strategy & Finance'
+                : gameState.selectedScenario === 'reliability_paradox'
+                ? 'Reliability Paradox | NTPC Operations'
+                : gameState.selectedScenario === 'compliance_crucible'
+                ? 'The Compliance Crucible | NTPC Commercial'
                 : 'The Maggi Crisis | IIM-Ahmedabad Focus'
               }
             </p>
           </div>
 
           {!gameState.scenarioSelected ? (
-            /* Scenario Selection Screen */
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
-              <h2 className="text-2xl font-bold mb-6 text-center text-cyan-800 dark:text-cyan-200">
-                Choose Your Scenario
-              </h2>
-              
-              <div className="grid md:grid-cols-2 gap-6">
-                {/* Scenario 1: Maggi Crisis */}
-                <div className="border-2 border-cyan-200 dark:border-cyan-700 rounded-lg overflow-hidden hover:border-cyan-500 dark:hover:border-cyan-500 transition-all cursor-pointer"
-                     onClick={() => selectScenario('maggi')}>
-                  {/* Food Safety Image */}
-                  <div className="relative h-48 w-full bg-gray-100 dark:bg-gray-700">
-                    <Image
-                      src="/07_food_safety.png"
-                      alt="Food Safety Crisis"
-                      fill
-                      className="object-cover"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      priority
-                    />
-                  </div>
-                  
-                  <div className="p-6">
-                    <div className="mb-4">
-                      <h3 className="text-xl font-bold text-cyan-800 dark:text-cyan-200 mb-2">
-                        🍜 The Maggi Crisis
-                      </h3>
-                      <span className="inline-block bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200 text-xs px-2 py-1 rounded">
-                        IIM-Ahmedabad Focus
-                      </span>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-300 mb-4 text-sm">
-                      <strong>Year:</strong> 2015<br />
-                      <strong>Role:</strong> CEO, Nestlé India<br />
-                      <strong>Opponent:</strong> Head of FSSAI<br />
-                      <strong>Stakes:</strong> 38,000 tons of product, nationwide ban<br />
-                      <strong>Rounds:</strong> 5 exchanges
-                    </p>
-                    <p className="text-gray-600 dark:text-gray-300 mb-4 text-sm">
-                      The FSSAI has issued a nationwide ban claiming excess lead and MSG. 
-                      Use critical thinking to challenge their evidence and save your product.
-                    </p>
-                    <button
-                      className="w-full bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg font-semibold"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        selectScenario('maggi');
-                      }}
-                    >
-                      Select This Scenario
-                    </button>
-                  </div>
-                </div>
+            <div className="w-full">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
+                <h2 className="text-3xl font-bold mb-8 text-center text-cyan-800 dark:text-cyan-200">
+                  Choose Your Scenario
+                </h2>
 
-                {/* Scenario 2: Penalty Paradox */}
-                <div className="border-2 border-orange-200 dark:border-orange-700 rounded-lg overflow-hidden hover:border-orange-500 dark:hover:border-orange-500 transition-all cursor-pointer"
-                     onClick={() => selectScenario('penalty_paradox')}>
-                  {/* Thermal Power Plant Image */}
-                  <div className="relative h-48 w-full bg-gray-100 dark:bg-gray-700">
-                    <Image
-                      src="/penalty paradox.png"
-                      alt="Thermal Power Plant Diagram"
-                      fill
-                      className="object-contain p-2"
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      priority
-                    />
-                  </div>
-                  
-                  <div className="p-6">
-                    <div className="mb-4">
-                      <h3 className="text-xl font-bold text-orange-800 dark:text-orange-200 mb-2">
-                        ⚡ The Penalty Paradox
-                      </h3>
-                      <span className="inline-block bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 text-xs px-2 py-1 rounded">
-                        NTPC Executive Training
-                      </span>
-                    </div>
-                    <p className="text-gray-600 dark:text-gray-300 mb-4 text-sm">
-                      <strong>Year:</strong> 2024<br />
-                      <strong>Role:</strong> Executive Director, NTPC Operations<br />
-                      <strong>Opponent:</strong> Grid Monitoring Authority<br />
-                      <strong>Stakes:</strong> ₹500 Crore penalty, 90-day PPA suspension<br />
-                      <strong>Rounds:</strong> 12 exchanges
-                    </p>
-                    <p className="text-gray-600 dark:text-gray-300 mb-4 text-sm">
-                      A 660 MW unit trip has destabilized the grid. Question the GMA's assumptions 
-                      about hydrogen cooler leakage and maintenance compliance to reduce the penalty.
-                    </p>
-                    <button
-                      className="w-full bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-semibold"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        selectScenario('penalty_paradox');
-                      }}
+                {/* 2x2 grid container for better card sizing */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-6xl mx-auto">
+                  {/* === Card Template === */}
+                  {([
+                    {
+                      id: 'maggi' as const,
+                      title: '🍜 The Maggi Crisis',
+                      tag: 'IIM-Ahmedabad Focus',
+                      tagColor: 'bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200',
+                      border: 'border-cyan-300 hover:border-cyan-500 hover:shadow-cyan-200/60',
+                      button: 'bg-cyan-600 hover:bg-cyan-700',
+                      image: '/07_food_safety.png',
+                      details: [
+                        ['Year', '2015'],
+                        ['Role', 'CEO, Nestlé India'],
+                        ['Opponent', 'Head of FSSAI'],
+                        ['Stakes', '38,000 tons of product, nationwide ban'],
+                        ['Rounds', '5 exchanges'],
+                      ],
+                      desc:
+                        'The FSSAI has issued a nationwide ban claiming excess lead and MSG. Use critical thinking to challenge their evidence and save your product.',
+                    },
+                    {
+                      id: 'stranded_asset' as const,
+                      title: '💰 The Stranded Asset Conundrum',
+                      tag: 'NTPC Strategy & Finance',
+                      tagColor: 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200',
+                      border: 'border-green-300 hover:border-green-500 hover:shadow-green-200/60',
+                      button: 'bg-green-600 hover:bg-green-700',
+                      image: '/penalty paradox.png',
+                      details: [
+                        ['Year', '2026'],
+                        ['Role', 'ED, Planning & Strategy'],
+                        ['Opponent', 'RE Investment Board'],
+                        ['Stakes', '₹2,000 Crore R&M decision, ESG rating'],
+                        ['Rounds', '6 exchanges'],
+                      ],
+                      desc:
+                        'A 25-year-old thermal unit needs ₹2,000 Cr R&M. The RE Board argues for retirement in favor of a Solar-Wind Hybrid Park. Defend your thermal asset.',
+                    },
+                    {
+                      id: 'reliability_paradox' as const,
+                      title: '⚡ Reliability Paradox',
+                      tag: 'NTPC Operations',
+                      tagColor: 'bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200',
+                      border: 'border-orange-300 hover:border-orange-500 hover:shadow-orange-200/60',
+                      button: 'bg-orange-600 hover:bg-orange-700',
+                      image: '/penalty paradox.png',
+                      details: [
+                        ['Year', '2024'],
+                        ['Role', 'ED, Operations (Vindyachal)'],
+                        ['Opponent', 'Corporate Centre Regulatory'],
+                        ['Stakes', '₹750 Crore penalty, ABT suspension'],
+                        ['Rounds', '6 exchanges'],
+                      ],
+                      desc:
+                        'A 660 MW unit trip blamed on maintenance lapse. Corporate Centre demands ₹750 Cr penalty. Question the causality and defend your operations team.',
+                    },
+                    {
+                      id: 'compliance_crucible' as const,
+                      title: '📋 The Compliance Crucible',
+                      tag: 'NTPC Commercial & CERC',
+                      tagColor: 'bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200',
+                      border: 'border-purple-300 hover:border-purple-500 hover:shadow-purple-200/60',
+                      button: 'bg-purple-600 hover:bg-purple-700',
+                      image: '/penalty paradox.png',
+                      details: [
+                        ['Year', '2025'],
+                        ['Role', 'ED, Commercial Operations'],
+                        ['Opponent', 'CERC Audit Team'],
+                        ['Stakes', '₹500 Crore tariff penalty, efficiency downgrade'],
+                        ['Rounds', '6 exchanges'],
+                      ],
+                      desc:
+                        'CERC claims Auxiliary Consumption breach at Farakka. Face ₹500 Cr retrospective penalty. Challenge their methodology and data assumptions.',
+                    },
+                  ] as const).map((scenario) => (
+                    <div
+                      key={scenario.id}
+                      onClick={() => selectScenario(scenario.id)}
+                      className={`group ${scenario.border} border-2 rounded-xl overflow-hidden cursor-pointer flex flex-col transition-all duration-300 hover:shadow-xl hover:scale-[1.02]`}
                     >
-                      Select This Scenario
-                    </button>
-                  </div>
+                      {/* Image section */}
+                      <div className="relative h-44 w-full bg-gray-50 dark:bg-gray-700">
+                        <Image
+                          src={scenario.image}
+                          alt={scenario.title}
+                          fill
+                          className={`${scenario.id === 'maggi' ? 'object-cover' : 'object-contain p-4'} transition-transform duration-300`}
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                          priority
+                        />
+                      </div>
+
+                      {/* Text section */}
+                      <div className="p-5 flex flex-col flex-grow">
+                        <h3 className="text-lg font-bold mb-2 text-gray-800 dark:text-gray-100">
+                          {scenario.title}
+                        </h3>
+                        <span
+                          className={`inline-block text-xs px-2 py-1 rounded mb-2 w-fit ${scenario.tagColor}`}
+                        >
+                          {scenario.tag}
+                        </span>
+
+                        <p className="text-gray-600 dark:text-gray-300 text-xs mb-2 leading-relaxed">
+                          {scenario.details.map(([k, v]) => (
+                            <span key={k}>
+                              <strong>{k}:</strong> {v}
+                              <br />
+                            </span>
+                          ))}
+                        </p>
+
+                        <p className="text-gray-600 dark:text-gray-300 text-xs flex-grow mb-3 leading-relaxed">
+                          {scenario.desc}
+                        </p>
+
+                        <button
+                          className={`w-full ${scenario.button} text-white px-4 py-2.5 rounded-lg font-semibold mt-auto transition-all duration-200 hover:shadow-md`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            selectScenario(scenario.id);
+                          }}
+                        >
+                          Select This Scenario
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
           ) : !gameState.gameStarted ? (
-            /* Start Screen after scenario selection */
+            /* Start Simulation Screen */
             <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 text-center">
               <h2 className="text-2xl font-bold mb-4 text-cyan-800 dark:text-cyan-200">
-                {gameState.selectedScenario === 'penalty_paradox' 
-                  ? '⚡ Ready to Enter GMA Headquarters?'
-                  : '🍜 Ready to Enter the Crisis Room?'
-                }
+                Ready to Start?
               </h2>
-              <p className="text-gray-600 dark:text-gray-300 mb-6">
-                {gameState.selectedScenario === 'penalty_paradox'
-                  ? 'As Executive Director of NTPC Operations, you must defend your plant against severe regulatory penalties. Question every assumption and piece of evidence.'
-                  : 'As CEO of Nestlé India, you must defend Maggi against the FSSAI ban. Use critical thinking to challenge their evidence.'
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                {gameState.selectedScenario === 'stranded_asset' 
+                  ? 'You are the ED of Planning & Strategy. The RE Investment Board questions your ₹2,000 Cr R&M proposal.'
+                  : gameState.selectedScenario === 'reliability_paradox'
+                  ? 'You are the ED of Operations at Vindyachal. Corporate Centre demands ₹750 Cr penalty for a unit trip.'
+                  : gameState.selectedScenario === 'compliance_crucible'
+                  ? 'You are the ED of Commercial Operations. CERC threatens ₹500 Cr penalty for Auxiliary Consumption breach.'
+                  : 'You are the CEO of Nestlé India. FSSAI has banned Maggi claiming excess lead. Defend your product.'
                 }
               </p>
               <div className="flex gap-4 justify-center">
                 <button
-                  onClick={() => setGameState(prev => ({ ...prev, scenarioSelected: false }))}
-                  className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg font-semibold"
+                  onClick={startFoodSafetySimulation}
+                  disabled={loading}
+                  className="bg-cyan-600 hover:bg-cyan-700 disabled:bg-gray-400 text-white px-8 py-3 rounded-lg font-semibold text-lg transition-all duration-200 hover:shadow-lg"
                 >
-                  ← Change Scenario
+                  {loading ? 'Starting...' : 'Start Simulation'}
                 </button>
-              <button
-                onClick={startFoodSafetySimulation}
-                disabled={loading}
-                className="bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-3 rounded-lg font-semibold disabled:opacity-50"
-              >
-                  {loading ? 'Starting...' : 'Begin Simulation'}
-              </button>
+                <button
+                  onClick={() => setGameState(prev => ({ ...prev, scenarioSelected: false }))}
+                  disabled={loading}
+                  className="bg-gray-500 hover:bg-gray-600 disabled:bg-gray-400 text-white px-8 py-3 rounded-lg font-semibold text-lg transition-all duration-200"
+                >
+                  Change Scenario
+                </button>
               </div>
             </div>
           ) : (
@@ -475,12 +551,12 @@ export default function FoodSafetySimulationClientPage() {
                     <div className="space-y-2">
                       <div className="text-center p-2 bg-cyan-50 dark:bg-cyan-900/20 rounded">
                         <p className="text-sm text-cyan-700 dark:text-cyan-300">
-                          Insightfulness: <span className="font-bold">{gameState.scores.insightfulness}/5</span>
+                          Insightfulness: <span className="font-bold">{gameState.scores.insightfulness}/{gameState.selectedScenario === 'maggi' ? '5' : '10'}</span>
                         </p>
                       </div>
                       <div className="text-center p-2 bg-cyan-50 dark:bg-cyan-900/20 rounded">
                         <p className="text-sm text-cyan-700 dark:text-cyan-300">
-                          Evidence Evaluation: <span className="font-bold">{gameState.scores.evidenceEvaluation}/5</span>
+                          Evidence Evaluation: <span className="font-bold">{gameState.scores.evidenceEvaluation}/{gameState.selectedScenario === 'maggi' ? '5' : '10'}</span>
                         </p>
                       </div>
                     </div>
@@ -491,7 +567,14 @@ export default function FoodSafetySimulationClientPage() {
                   /* Action Panel */
                   <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sticky top-4">
                     <h3 className="text-lg font-semibold mb-3 text-cyan-800 dark:text-cyan-200">
-                      {gameState.selectedScenario === 'penalty_paradox' ? 'ED Response Options' : 'CEO Response Options'}
+                      {gameState.selectedScenario === 'stranded_asset'
+                        ? 'ED (Planning) Response Options'
+                        : gameState.selectedScenario === 'reliability_paradox'
+                        ? 'ED (Operations) Response Options'
+                        : gameState.selectedScenario === 'compliance_crucible'
+                        ? 'ED (Commercial) Response Options'
+                        : 'CEO Response Options'
+                      }
                     </h3>
                     
                     <div className="space-y-2">
@@ -564,11 +647,22 @@ export default function FoodSafetySimulationClientPage() {
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg h-full min-h-[600px] flex flex-col">
                   <div className="p-4 border-b border-gray-200 dark:border-gray-700">
                     <h3 className="text-lg font-semibold text-cyan-800 dark:text-cyan-200">
-                      {gameState.selectedScenario === 'penalty_paradox' ? 'GMA Headquarters' : 'Crisis Meeting'}
+                      {gameState.selectedScenario === 'stranded_asset'
+                        ? 'Investment Board Meeting'
+                        : gameState.selectedScenario === 'reliability_paradox'
+                        ? 'Corporate Centre Regulatory Desk'
+                        : gameState.selectedScenario === 'compliance_crucible'
+                        ? 'CERC Headquarters'
+                        : 'Crisis Meeting'
+                      }
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {gameState.selectedScenario === 'penalty_paradox' 
-                        ? 'Live conversation between GMA Executive and ED'
+                      {gameState.selectedScenario === 'stranded_asset'
+                        ? 'Strategic debate between RE Board and ED (Planning)'
+                        : gameState.selectedScenario === 'reliability_paradox'
+                        ? 'Regulatory challenge between Corporate ED and ED (Operations)'
+                        : gameState.selectedScenario === 'compliance_crucible'
+                        ? 'Audit defense between CERC Team and ED (Commercial)'
                         : 'Live conversation between FSSAI Head and CEO'
                       }
                     </p>
@@ -582,8 +676,8 @@ export default function FoodSafetySimulationClientPage() {
                         </div>
                       ) : (
                         gameState.interactions.map((interaction, index) => {
-                          const isUserMessage = interaction.type === 'ceo' || interaction.type === 'ed';
-                          const isRegulatorMessage = interaction.type === 'fssai' || interaction.type === 'gma';
+                          const isUserMessage = interaction.type === 'ceo' || interaction.type === 'ed_planning' || interaction.type === 'ed_operations' || interaction.type === 'ed_commercial';
+                          const isRegulatorMessage = interaction.type === 'fssai' || interaction.type === 're_board' || interaction.type === 'corp_ed' || interaction.type === 'cerc';
                           
                           let displayName = '';
                           let displayIcon = '';
@@ -591,14 +685,26 @@ export default function FoodSafetySimulationClientPage() {
                           if (interaction.type === 'fssai') {
                             displayName = 'FSSAI Head';
                             displayIcon = '🏛️';
-                          } else if (interaction.type === 'gma') {
-                            displayName = 'GMA Executive';
+                          } else if (interaction.type === 're_board') {
+                            displayName = 'RE Investment Board';
+                            displayIcon = '💰';
+                          } else if (interaction.type === 'corp_ed') {
+                            displayName = 'Corporate ED (Regulatory)';
                             displayIcon = '⚡';
+                          } else if (interaction.type === 'cerc') {
+                            displayName = 'CERC Audit Head';
+                            displayIcon = '📋';
                           } else if (interaction.type === 'ceo') {
-                            displayName = 'CEO';
+                            displayName = 'CEO (Nestlé India)';
                             displayIcon = '👤';
-                          } else if (interaction.type === 'ed') {
-                            displayName = 'Executive Director';
+                          } else if (interaction.type === 'ed_planning') {
+                            displayName = 'ED (Planning & Strategy)';
+                            displayIcon = '👨‍💼';
+                          } else if (interaction.type === 'ed_operations') {
+                            displayName = 'ED (Operations)';
+                            displayIcon = '👨‍💼';
+                          } else if (interaction.type === 'ed_commercial') {
+                            displayName = 'ED (Commercial)';
                             displayIcon = '👨‍💼';
                           }
                           
@@ -620,26 +726,6 @@ export default function FoodSafetySimulationClientPage() {
                                   {interaction.timestamp.toLocaleTimeString()}
                                 </span>
                               </div>
-                              
-                              {/* Show thermal power plant image for GMA Executive (only on Turn 1) */}
-                              {interaction.type === 'gma' && index === 0 && (
-                                <div className="mb-3 rounded-lg overflow-hidden bg-white dark:bg-gray-700">
-                                  <div className="relative w-full h-48">
-                                    <Image
-                                      src="/penalty paradox.png"
-                                      alt="Thermal Power Plant Diagram"
-                                      fill
-                                      className="object-contain p-2"
-                                      sizes="(max-width: 768px) 100vw, 50vw"
-                                    />
-                                  </div>
-                                  <div className="px-3 py-2 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-                                    <p className="text-xs text-gray-600 dark:text-gray-400 text-center font-medium">
-                                      THERMAL POWER PLANT
-                                    </p>
-                                  </div>
-                                </div>
-                              )}
                               
                               <p className="text-sm whitespace-pre-wrap leading-relaxed">
                                 {interaction.content}
@@ -672,21 +758,32 @@ export default function FoodSafetySimulationClientPage() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <p className="text-sm font-semibold text-gray-600 dark:text-gray-400">Insightfulness:</p>
-                      <p className="text-lg font-bold text-cyan-600">{gameState.scores?.insightfulness || 0}/5</p>
+                      <p className="text-lg font-bold text-cyan-600">
+                        {gameState.scores?.insightfulness || 0}/{gameState.selectedScenario === 'maggi' ? '5' : '10'}
+                      </p>
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-gray-600 dark:text-gray-400">Evidence Evaluation:</p>
-                      <p className="text-lg font-bold text-cyan-600">{gameState.scores?.evidenceEvaluation || 0}/5</p>
+                      <p className="text-lg font-bold text-cyan-600">
+                        {gameState.scores?.evidenceEvaluation || 0}/{gameState.selectedScenario === 'maggi' ? '5' : '10'}
+                      </p>
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-gray-600 dark:text-gray-400">Final Verdict:</p>
                       <p className={`text-lg font-bold ${
-                        gameState.finalVerdict === 'ban_lifted' || gameState.finalVerdict === 'penalty_reduced'
+                        gameState.finalVerdict === 'ban_lifted' || 
+                        gameState.finalVerdict === 'rm_approved' || 
+                        gameState.finalVerdict === 'sanctions_reduced' || 
+                        gameState.finalVerdict === 'penalty_reduced'
                           ? 'text-green-600' 
                           : 'text-red-600'
                       }`}>
                         {gameState.finalVerdict === 'ban_lifted' && 'Ban Lifted'}
                         {gameState.finalVerdict === 'ban_upheld' && 'Ban Upheld'}
+                        {gameState.finalVerdict === 'rm_approved' && 'R&M Investment Approved'}
+                        {gameState.finalVerdict === 'rm_rejected' && 'R&M Investment Rejected'}
+                        {gameState.finalVerdict === 'sanctions_reduced' && 'Sanctions Reduced'}
+                        {gameState.finalVerdict === 'sanctions_enforced' && 'Full Sanctions Enforced'}
                         {gameState.finalVerdict === 'penalty_reduced' && 'Penalty Reduced'}
                         {gameState.finalVerdict === 'penalty_enforced' && 'Full Penalty Enforced'}
                       </p>

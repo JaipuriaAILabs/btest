@@ -7,9 +7,17 @@ export async function POST(request: NextRequest) {
     
     if (action === 'start_simulation') {
       // Determine which scenario prompt to use
-      const systemPrompt = scenario === 'penalty_paradox'
-        ? `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 2: The Penalty Paradox. You are the GMA Executive Member, and the user is the Executive Director of NTPC Operations.`
-        : `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
+      let systemPrompt = '';
+      if (scenario === 'stranded_asset') {
+        systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 2: The Stranded Asset Conundrum. You are the Head of the NTPC RE Investment Board, and the user is the Executive Director of Planning & Strategy.`;
+      } else if (scenario === 'reliability_paradox') {
+        systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 3: Reliability Paradox. You are the Executive Director (Commercial & Regulatory) from NTPC Corporate Centre, and the user is the Executive Director of Operations, NTPC Vindyachal STPS.`;
+      } else if (scenario === 'compliance_crucible') {
+        systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 4: The Compliance Crucible. You are the Head of the CERC Audit Team, and the user is the Executive Director of Commercial Operations, NTPC Corporate Centre.`;
+      } else {
+        // Default to Maggi Crisis
+        systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
+      }
       
       const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
@@ -46,12 +54,22 @@ export async function POST(request: NextRequest) {
       const openingStatement = content;
       
       // Determine case title and scenario based on selected scenario
-      const caseTitle = scenario === 'penalty_paradox' 
-        ? 'The Penalty Paradox - Ramagundam Crisis 2024'
-        : 'Maggi Crisis 2015';
-      const scenarioDesc = scenario === 'penalty_paradox'
-        ? 'Power Plant Regulatory Challenge'
-        : 'Food Safety Regulatory Challenge';
+      let caseTitle = '';
+      let scenarioDesc = '';
+      
+      if (scenario === 'stranded_asset') {
+        caseTitle = 'The Stranded Asset Conundrum - Korba STPS 2026';
+        scenarioDesc = 'Strategy & Financial Focus (NTPC)';
+      } else if (scenario === 'reliability_paradox') {
+        caseTitle = 'Reliability Paradox - Vindyachal Unit Trip 2024';
+        scenarioDesc = 'Corporate Sanctions Focus (NTPC)';
+      } else if (scenario === 'compliance_crucible') {
+        caseTitle = 'The Compliance Crucible - Farakka CERC Audit 2025';
+        scenarioDesc = 'CERC Audit Focus (NTPC)';
+      } else {
+        caseTitle = 'Maggi Crisis 2015';
+        scenarioDesc = 'Food Safety Regulatory Challenge';
+      }
       
       return NextResponse.json({
         caseTitle: caseTitle,

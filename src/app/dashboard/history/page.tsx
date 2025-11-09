@@ -71,8 +71,12 @@ export default function GameHistoryPage() {
     
     // Add scenario info for Critical Thinking Simulation
     if (gameType === 'food-safety' && caseTitle) {
-      if (caseTitle.includes('Penalty Paradox') || caseTitle.includes('Ramagundam')) {
-        label += ' (Penalty Paradox)';
+      if (caseTitle.includes('Stranded Asset') || caseTitle.includes('Korba')) {
+        label += ' (Stranded Asset Conundrum)';
+      } else if (caseTitle.includes('Reliability Paradox') || caseTitle.includes('Vindyachal')) {
+        label += ' (Reliability Paradox)';
+      } else if (caseTitle.includes('Compliance Crucible') || caseTitle.includes('Farakka') || caseTitle.includes('CERC')) {
+        label += ' (Compliance Crucible)';
       } else if (caseTitle.includes('Maggi')) {
         label += ' (Maggi Crisis)';
       }
@@ -307,7 +311,7 @@ export default function GameHistoryPage() {
                           {game.score !== undefined && (
                             <div className="flex items-center">
                               <TrophyIcon className="w-4 h-4 mr-1" />
-                              Score: {game.score}
+                              Score: {typeof game.score === 'number' ? game.score.toFixed(2) : game.score}
                             </div>
                           )}
                         </div>
@@ -369,7 +373,9 @@ export default function GameHistoryPage() {
                   </div>
                   <div className="bg-gray-700 p-4 rounded-lg">
                     <p className="text-sm text-gray-400">Score</p>
-                    <p className="text-lg font-semibold text-white">{selectedGame.score || 0}/100</p>
+                    <p className="text-lg font-semibold text-white">
+                      {typeof selectedGame.score === 'number' ? selectedGame.score.toFixed(2) : (selectedGame.score || 0)}/100
+                    </p>
                   </div>
                   <div className="bg-gray-700 p-4 rounded-lg">
                     <p className="text-sm text-gray-400">Duration</p>
@@ -390,7 +396,10 @@ export default function GameHistoryPage() {
                         <div className="bg-gray-800 p-4 rounded-lg text-center">
                           <p className="text-sm text-gray-400 mb-2">{selectedGame.scoreBreakdown.parameter1Name}</p>
                           <p className="text-3xl font-bold text-purple-400">
-                            {selectedGame.scoreBreakdown.parameter1}/{selectedGame.gameType === 'food-safety' ? '5' : '10'}
+                            {selectedGame.scoreBreakdown.parameter1}/{
+                              selectedGame.gameType === 'food-safety' && selectedGame.caseTitle?.includes('Maggi') ? '5' : 
+                              selectedGame.gameType === 'food-safety' ? '10' : '10'
+                            }
                           </p>
                         </div>
                       )}
@@ -398,15 +407,21 @@ export default function GameHistoryPage() {
                         <div className="bg-gray-800 p-4 rounded-lg text-center">
                           <p className="text-sm text-gray-400 mb-2">{selectedGame.scoreBreakdown.parameter2Name}</p>
                           <p className="text-3xl font-bold text-blue-400">
-                            {selectedGame.scoreBreakdown.parameter2}/{selectedGame.gameType === 'food-safety' ? '5' : '10'}
+                            {selectedGame.scoreBreakdown.parameter2}/{
+                              selectedGame.gameType === 'food-safety' && selectedGame.caseTitle?.includes('Maggi') ? '5' : 
+                              selectedGame.gameType === 'food-safety' ? '10' : '10'
+                            }
                           </p>
                         </div>
                       )}
-                      {selectedGame.scoreBreakdown.parameter3Name && selectedGame.scoreBreakdown.parameter3 > 0 && (
+                      {selectedGame.scoreBreakdown.parameter3Name && (selectedGame.scoreBreakdown.parameter3 ?? 0) > 0 && (
                         <div className="bg-gray-800 p-4 rounded-lg text-center">
                           <p className="text-sm text-gray-400 mb-2">{selectedGame.scoreBreakdown.parameter3Name}</p>
                           <p className="text-3xl font-bold text-green-400">
-                            {selectedGame.scoreBreakdown.parameter3}/{selectedGame.gameType === 'food-safety' ? '5' : '10'}
+                            {selectedGame.scoreBreakdown.parameter3 ?? 0}/{
+                              selectedGame.gameType === 'food-safety' && selectedGame.caseTitle?.includes('Maggi') ? '5' : 
+                              selectedGame.gameType === 'food-safety' ? '10' : '10'
+                            }
                           </p>
                         </div>
                       )}

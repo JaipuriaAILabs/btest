@@ -195,8 +195,12 @@ export default function UserDashboardPage() {
     
     // Add scenario info for Critical Thinking games
     if (gameType === 'food-safety' && caseTitle) {
-      if (caseTitle.includes('Penalty Paradox') || caseTitle.includes('Ramagundam')) {
-        name += ' (Penalty Paradox)';
+      if (caseTitle.includes('Stranded Asset') || caseTitle.includes('Korba')) {
+        name += ' (Stranded Asset)';
+      } else if (caseTitle.includes('Reliability Paradox') || caseTitle.includes('Vindyachal')) {
+        name += ' (Reliability Paradox)';
+      } else if (caseTitle.includes('Compliance Crucible') || caseTitle.includes('Farakka') || caseTitle.includes('CERC')) {
+        name += ' (Compliance Crucible)';
       } else if (caseTitle.includes('Maggi')) {
         name += ' (Maggi Crisis)';
       }
