@@ -7,25 +7,25 @@ export async function POST(request: NextRequest) {
     
     // Determine system prompt based on scenario
     let systemPrompt = '';
-    let maxRounds = 4; // default for Maggi (5 total rounds: 0-4)
+    let maxRounds = 6; // default for all scenarios (7 total rounds: 0-6)
     let userRole = 'CEO';
     
     if (scenario === 'stranded_asset') {
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 2: The Stranded Asset Conundrum. You are the Head of the NTPC RE Investment Board, and the user is the Executive Director of Planning & Strategy.`;
-      maxRounds = 5; // 6 total rounds (0-5)
+      maxRounds = 6; // 7 total rounds (0-6)
       userRole = 'ED (Planning & Strategy)';
     } else if (scenario === 'reliability_paradox') {
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 3: Reliability Paradox. You are the Executive Director (Commercial & Regulatory) from NTPC Corporate Centre, and the user is the Executive Director of Operations, NTPC Vindyachal STPS.`;
-      maxRounds = 5; // 6 total rounds (0-5)
+      maxRounds = 6; // 7 total rounds (0-6)
       userRole = 'ED (Operations)';
     } else if (scenario === 'compliance_crucible') {
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 4: The Compliance Crucible. You are the Head of the CERC Audit Team, and the user is the Executive Director of Commercial Operations, NTPC Corporate Centre.`;
-      maxRounds = 5; // 6 total rounds (0-5)
+      maxRounds = 6; // 7 total rounds (0-6)
       userRole = 'ED (Commercial Operations)';
     } else {
       // Default to Maggi Crisis
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
-      maxRounds = 4; // 5 total rounds (0-4)
+      maxRounds = 6; // 7 total rounds (0-6)
       userRole = 'CEO';
     }
     

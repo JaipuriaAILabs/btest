@@ -392,7 +392,7 @@ export default function HospitalSimulationPage() {
                 duration={0.3}
                 delay={0.2}
               >
-                In each simulation, you will be assigned a leadership role and face 10 challenging scenarios that require quick thinking, ethical judgment, and resource management. Your decisions will impact future scenarios and determine your final score.
+                In each simulation, you will be assigned a leadership role and face 7 challenging scenarios that require quick thinking, ethical judgment, and resource management. Your decisions will impact future scenarios and determine your final score.
               </TextAnimate>
               
               {/* Start Button */}
@@ -425,7 +425,7 @@ export default function HospitalSimulationPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <TextAnimate animation="slideUp" by="word" duration={0.2} delay={0.1}>
-                    Each simulation consists of 10 connected rounds of hospital crisis scenarios.
+                    Each simulation consists of 7 connected rounds of hospital crisis scenarios.
                   </TextAnimate>
                 </li>
                 <li className="flex items-start transition hover:translate-x-1">

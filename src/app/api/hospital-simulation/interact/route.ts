@@ -25,10 +25,10 @@ export async function POST(request: NextRequest) {
 
     const userInput = lastUserMessage.content;
 
-    // Check if we're at round 10 and need to auto-complete
-    let isRound10Complete = false;
-    if (currentRound >= 10 || userInput.toLowerCase().includes('exit')) {
-      isRound10Complete = true;
+    // Check if we're at round 7 and need to auto-complete
+    let isRound7Complete = false;
+    if (currentRound >= 7 || userInput.toLowerCase().includes('exit')) {
+      isRound7Complete = true;
     }
 
     // Get API key
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     
     // Create the user message based on input
     let userMessage = "";
-    if (isRound10Complete) {
+    if (isRound7Complete) {
       userMessage = `exit and provide a comprehensive performance evaluation that includes:
 
 **Final Scores:**
@@ -56,7 +56,7 @@ Resource Management: [score]/10
 Decision Clarity: [score]/10
 Overall Outcome: [summary outcome]
 
-Provide detailed feedback on the user's performance across all 10 rounds.`;
+Provide detailed feedback on the user's performance across all 7 rounds.`;
     } else {
       userMessage = userInput;
     }
@@ -100,10 +100,10 @@ Provide detailed feedback on the user's performance across all 10 rounds.`;
         }, { status: 500 });
       }
 
-      // If it's round 10 (final round), calculate the 3-parameter scores
+      // If it's round 7 (final round), calculate the 3-parameter scores
       let scoreData = null;
       let formattedScores = null;
-      if (isRound10Complete) {
+      if (isRound7Complete) {
         // Calculate scores using centralized scoring system
         const calculatedScores = calculateSimulationScore(
           'HOSPITAL_CRISIS_SIMULATION',
@@ -134,7 +134,7 @@ Provide detailed feedback on the user's performance across all 10 rounds.`;
       // Return the response in the format the client expects
       return NextResponse.json({
         response: responseText,
-        isComplete: isRound10Complete,
+        isComplete: isRound7Complete,
         score: scoreData,
         formattedScores: formattedScores
       });

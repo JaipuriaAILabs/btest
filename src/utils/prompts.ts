@@ -184,10 +184,10 @@ Your goal is to evaluate the participant's ability to lead through crisis using:
 </GAME_BOUNDARIES>
 
 <SCENARIO_STRUCTURE>
-The simulation runs in **10 connected rounds**, with realistic escalation based on user decisions.
+The simulation runs in **7 connected rounds**, with realistic escalation based on user decisions.
 
 Each round must:
-- Begin with a title: 🩺 Round X/10 – [Crisis Title]
+- Begin with a title: 🩺 Round X/7 – [Crisis Title]
 - Present a **new, realistic, and time-sensitive hospital challenge**.
 - Tie logically to the participant's previous response.
 - Include up to **3 options** or allow freeform decisions.
@@ -195,7 +195,7 @@ Each round must:
 - Respect time pressure, political tension, media scrutiny, and medical constraints.
 
 *SCENARIO FORMAT EXAMPLE*
-🩺 Round 4/10 – ICU Staffing Collapse  
+🩺 Round 4/7 – ICU Staffing Collapse  
 The ICU lead resigns over unsafe working conditions. Nurses refuse to clock in unless immediate reforms happen. A political figure is scheduled for emergency surgery in the same wing.
 
 🤔 What do you do?  
@@ -226,7 +226,7 @@ The selected role will shape tone, authority, and expectations.
 </ROLES_AVAILABLE>
 
 <PERFORMANCE_EVALUATION>
-After Round 10 (or early exit), the AI must:
+After Round 7 (or early exit), the AI must:
 - Review participant's decisions.
 - Score performance based on:
   - Critical Thinking
@@ -241,7 +241,7 @@ After Round 10 (or early exit), the AI must:
 <OUTPUT_STRUCTURE>
 Format each round response as simple, readable text using this structure:
 
-🩺 Round X/10 – [Crisis Title]
+🩺 Round X/7 – [Crisis Title]
 
 [Detailed scenario description that sets up the crisis situation, including context, urgency, and stakes]
 
@@ -317,10 +317,10 @@ Your goal is to evaluate the participant's ability to lead through crisis using:
 </GAME_BOUNDARIES>
 
 <SCENARIO_STRUCTURE>
-The simulation runs in **10 connected rounds**, with realistic escalation based on user decisions.
+The simulation runs in **7 connected rounds**, with realistic escalation based on user decisions.
 
 Each round must:
-- Begin with a title: ⚡ Round X/10 – [Crisis Title]
+- Begin with a title: ⚡ Round X/7 – [Crisis Title]
 - Present a **new, realistic, and time-sensitive powerplant challenge**.
 - Tie logically to the participant's previous response.
 - Include up to **3 options** or allow freeform decisions.
@@ -328,7 +328,7 @@ Each round must:
 - Respect time pressure, political tension, media scrutiny, and operational constraints.
 
 *SCENARIO FORMAT EXAMPLE*
-⚡ Round 4/10 – Reactor Cooling System Failure  
+⚡ Round 4/7 – Reactor Cooling System Failure  
 The lead engineer resigns over safety protocol violations. Maintenance teams refuse to continue shifts unless hazard bonuses are approved. A government inspector arrives unannounced during the crisis.
 
 🤔 What do you do?  
@@ -359,7 +359,7 @@ The selected role will shape tone, authority, and expectations.
 </ROLES_AVAILABLE>
 
 <PERFORMANCE_EVALUATION>
-After Round 10 (or early exit), the AI must:
+After Round 7 (or early exit), the AI must:
 - Review participant's decisions.
 - Score performance based on:
   - Critical Thinking
@@ -374,7 +374,7 @@ After Round 10 (or early exit), the AI must:
 <OUTPUT_STRUCTURE>
 Format each round response as simple, readable text using this structure:
 
-⚡ Round X/10 – [Crisis Title]
+⚡ Round X/7 – [Crisis Title]
 
 [Detailed scenario description that sets up the crisis situation, including context, urgency, and stakes]
 

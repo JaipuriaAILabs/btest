@@ -100,7 +100,7 @@ const PowerCrisisSimulationClient: React.FC<PowerCrisisSimulationClientProps> = 
     setOptions([]);
     
     // Parse round number from content
-    const roundMatch = content.match(/⚡ Round (\d+)\/10/);
+    const roundMatch = content.match(/⚡ Round (\d+)\/7/);
     if (roundMatch && roundMatch[1]) {
       setCurrentRound(parseInt(roundMatch[1]));
     }
@@ -444,7 +444,7 @@ const PowerCrisisSimulationClient: React.FC<PowerCrisisSimulationClientProps> = 
     }
     
     // Fallback scoring logic if no content is found
-    const maxRounds = 10;
+    const maxRounds = 7;
     const completionBonus = (currentRound / maxRounds) * 60; // 60% for completion
     return Math.min(100, Math.max(0, Math.round(completionBonus)));
   };
@@ -461,7 +461,7 @@ const PowerCrisisSimulationClient: React.FC<PowerCrisisSimulationClientProps> = 
               </div>
             )}
             <div className={`px-3 py-1 rounded-full text-sm ${theme === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700'}`}>
-              Round: {currentRound}/10
+              Round: {currentRound}/7
             </div>
           </div>
           

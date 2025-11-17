@@ -43,7 +43,7 @@ export default function FoodSafetySimulationClientPage() {
     scenario: '',
     interactions: [],
     currentRound: 0,
-    maxRounds: 5,
+    maxRounds: 7,
     gameStarted: false,
     gameEnded: false,
     scenarioSelected: false,
@@ -59,10 +59,7 @@ export default function FoodSafetySimulationClientPage() {
   }, []);
 
   const selectScenario = (scenario: 'maggi' | 'stranded_asset' | 'reliability_paradox' | 'compliance_crucible') => {
-    let maxRounds = 5; // default for Maggi
-    if (scenario === 'stranded_asset' || scenario === 'reliability_paradox' || scenario === 'compliance_crucible') {
-      maxRounds = 6; // all NTPC scenarios have 6 rounds
-    }
+    let maxRounds = 7; // default for all scenarios now set to 7
     setGameState(prev => ({
       ...prev,
       selectedScenario: scenario,
@@ -304,7 +301,7 @@ export default function FoodSafetySimulationClientPage() {
       scenario: '',
       interactions: [],
       currentRound: 0,
-      maxRounds: 5,
+      maxRounds: 7,
       gameStarted: false,
       gameEnded: false,
       scenarioSelected: false,
@@ -373,7 +370,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'CEO, Nestlé India'],
                         ['Opponent', 'Head of FSSAI'],
                         ['Stakes', '38,000 tons of product, nationwide ban'],
-                        ['Rounds', '5 exchanges'],
+                        ['Rounds', '7 exchanges'],
                       ],
                       desc:
                         'The FSSAI has issued a nationwide ban claiming excess lead and MSG. Use critical thinking to challenge their evidence and save your product.',
@@ -391,7 +388,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'ED, Planning & Strategy'],
                         ['Opponent', 'RE Investment Board'],
                         ['Stakes', '₹2,000 Crore R&M decision, ESG rating'],
-                        ['Rounds', '6 exchanges'],
+                        ['Rounds', '7 exchanges'],
                       ],
                       desc:
                         'A 25-year-old thermal unit needs ₹2,000 Cr R&M. The RE Board argues for retirement in favor of a Solar-Wind Hybrid Park. Defend your thermal asset.',
@@ -409,7 +406,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'ED, Operations (Vindyachal)'],
                         ['Opponent', 'Corporate Centre Regulatory'],
                         ['Stakes', '₹750 Crore penalty, ABT suspension'],
-                        ['Rounds', '6 exchanges'],
+                        ['Rounds', '7 exchanges'],
                       ],
                       desc:
                         'A 660 MW unit trip blamed on maintenance lapse. Corporate Centre demands ₹750 Cr penalty. Question the causality and defend your operations team.',
@@ -427,7 +424,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'ED, Commercial Operations'],
                         ['Opponent', 'CERC Audit Team'],
                         ['Stakes', '₹500 Crore tariff penalty, efficiency downgrade'],
-                        ['Rounds', '6 exchanges'],
+                        ['Rounds', '7 exchanges'],
                       ],
                       desc:
                         'CERC claims Auxiliary Consumption breach at Farakka. Face ₹500 Cr retrospective penalty. Challenge their methodology and data assumptions.',
@@ -551,12 +548,12 @@ export default function FoodSafetySimulationClientPage() {
                     <div className="space-y-2">
                       <div className="text-center p-2 bg-cyan-50 dark:bg-cyan-900/20 rounded">
                         <p className="text-sm text-cyan-700 dark:text-cyan-300">
-                          Insightfulness: <span className="font-bold">{gameState.scores.insightfulness}/{gameState.selectedScenario === 'maggi' ? '5' : '10'}</span>
+                          Insightfulness: <span className="font-bold">{gameState.scores.insightfulness}/10</span>
                         </p>
                       </div>
                       <div className="text-center p-2 bg-cyan-50 dark:bg-cyan-900/20 rounded">
                         <p className="text-sm text-cyan-700 dark:text-cyan-300">
-                          Evidence Evaluation: <span className="font-bold">{gameState.scores.evidenceEvaluation}/{gameState.selectedScenario === 'maggi' ? '5' : '10'}</span>
+                          Evidence Evaluation: <span className="font-bold">{gameState.scores.evidenceEvaluation}/10</span>
                         </p>
                       </div>
                     </div>
@@ -759,13 +756,13 @@ export default function FoodSafetySimulationClientPage() {
                     <div>
                       <p className="text-sm font-semibold text-gray-600 dark:text-gray-400">Insightfulness:</p>
                       <p className="text-lg font-bold text-cyan-600">
-                        {gameState.scores?.insightfulness || 0}/{gameState.selectedScenario === 'maggi' ? '5' : '10'}
+                        {gameState.scores?.insightfulness || 0}/10
                       </p>
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-gray-600 dark:text-gray-400">Evidence Evaluation:</p>
                       <p className="text-lg font-bold text-cyan-600">
-                        {gameState.scores?.evidenceEvaluation || 0}/{gameState.selectedScenario === 'maggi' ? '5' : '10'}
+                        {gameState.scores?.evidenceEvaluation || 0}/10
                       </p>
                     </div>
                     <div>
