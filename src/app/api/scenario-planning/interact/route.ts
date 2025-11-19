@@ -58,7 +58,8 @@ Generate your response now. Remember: ${isExiting ? 'Provide a structured summar
 
     // Call OpenAI
     const completion = await openai.chat.completions.create({
-      model: "gpt-4.1",
+      // model: "gpt-4.1",
+      model: "gpt-4o-mini",
       messages: [
         { role: 'system', content: systemPrompt },
         ...messages.map((msg: any) => ({

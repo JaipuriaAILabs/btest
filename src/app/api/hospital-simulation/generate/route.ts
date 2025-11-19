@@ -30,8 +30,8 @@ export async function POST(request: NextRequest) {
       try {
         // Make the API call with text response formatting
         const completion = await openai.chat.completions.create({
-          // model: "gpt-4o-mini",
-          model: "gpt-4.1",
+          model: "gpt-4o-mini",
+          // model: "gpt-4.1",
           messages: [
             {
               role: 'system',

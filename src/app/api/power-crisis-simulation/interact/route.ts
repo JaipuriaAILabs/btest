@@ -64,7 +64,8 @@ Provide detailed feedback on the user's performance across all 7 rounds.`;
     // Make the API call
     try {
       const completion = await openai.chat.completions.create({
-        model: "gpt-4.1",
+        // model: "gpt-4.1",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: 'system',

@@ -31,8 +31,8 @@ export async function POST(request: NextRequest) {
     console.log('Starting fake news simulation generation...');
 
     const completion = await openai.chat.completions.create({
-      // model: "gpt-4o-mini",
-      model: "gpt-4.1",
+      model: "gpt-4o-mini",
+      // model: "gpt-4.1",
       messages: [
         {
           role: "system",

@@ -23,7 +23,8 @@ export async function POST(request: NextRequest) {
     // Handle hint requests
     if (action === 'get_hint') {
       const completion = await openai.chat.completions.create({
-        model: "gpt-4.1",
+        // model: "gpt-4.1",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
