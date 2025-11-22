@@ -76,8 +76,11 @@ export default function AdminUsersPage() {
 
       const response = await fetch(`/api/admin/users?${params.toString()}`, {
         headers: {
-          'Authorization': `Bearer ${token}`
-        }
+          'Authorization': `Bearer ${token}`,
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache'
+        },
+        cache: 'no-store'
       });
 
       if (!response.ok) {

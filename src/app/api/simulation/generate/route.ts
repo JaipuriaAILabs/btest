@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { SimulationData, ResponsibleParty, MisconductType, PrimaryMotivation } from '@/types/simulation';
 import { POSH_TRAINING_SIMULATION_PROMPT } from '@/utils/prompts';
+import { runAI } from '@/utils/aiClient';
 import fs from 'fs';
 import path from 'path';
 
@@ -251,42 +251,24 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      console.log('Attempting to generate new case with OpenAI API');
-      // Initialize OpenAI client with updated timeout settings
-      const openai = new OpenAI({ 
-        apiKey,
-        timeout: 45000,  // 45 second timeout for API calls
-        maxRetries: 2    // Allow more retries
-      });
+      console.log('Attempting to generate new case with AI API');
       
-      // Use the imported POSH_TRAINING_SIMULATION_PROMPT instead of the inline prompt
-      const poshPrompt = POSH_TRAINING_SIMULATION_PROMPT;
-
       try {
-        // Make the API call with a timeout
-        const completionPromise = openai.chat.completions.create({
-          model: "gpt-4o-mini", // Using gpt-4o-mini for faster generation
-          // model: "gpt-4.1",
-          messages: [
+        // Make the API call with runAI utility
+        console.log('Waiting for AI API response');
+        const simulationText = await runAI(
+          [
             {
               role: 'system',
-              content: poshPrompt,
+              content: POSH_TRAINING_SIMULATION_PROMPT,
             },
             {
               role: 'user',
-              content: "Generate a detailed POSH case for training purposes. You MUST include all required JSON fields correctly including caseOverview, complainantStatement, respondentStatement, additionalEvidence, legalReferenceGuide, correctResponsibleParty, correctMisconductType, correctPrimaryMotivation, and analysis. Make this case unique and different from previous cases.",
+              content: "Generate a detailed POSH case for training purposes. You MUST include all required JSON fields correctly including caseOverview, complainantStatement, respondentStatement, additionalEvidence, legalReferenceGuide, correctResponsibleParty, correctMisconductType, correctPrimaryMotivation, and analysis. Make this case unique and different from previous cases. Respond in JSON format.",
             }
           ],
-          temperature: 0.8, // Higher temperature for more variety
-          max_tokens: 4096, // Maximum context size
-          response_format: { type: "json_object" },
-        });
-        
-        // Use timeout for the entire operation
-        console.log('Waiting for OpenAI API response (timeout: 45s)');
-        const completion = await fetchWithTimeout(completionPromise, 45000);
-
-        const simulationText = completion.choices[0]?.message?.content;
+          4096
+        );
         
         if (!simulationText) {
           console.log('No simulation text in API response, using cache or template as fallback');

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CRITICAL_THINKING_SIMULATION_PROMPT } from '@/utils/prompts';
+import { runAI } from '@/utils/aiClient';
 
 export async function POST(request: NextRequest) {
   try {
@@ -19,36 +20,19 @@ export async function POST(request: NextRequest) {
         systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
       }
       
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          // model: 'gpt-4.1',
-          messages: [
-            {
-              role: 'system',
-              content: systemPrompt
-            },
-            {
-              role: 'user',
-              content: 'Let\'s Start'
-            }
-          ],
-          temperature: 0.7,
-          max_tokens: 2000
-        })
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to generate simulation');
-      }
-
-      const data = await response.json();
-      const content = data.choices[0].message.content;
+      const content = await runAI(
+        [
+          {
+            role: 'system',
+            content: systemPrompt
+          },
+          {
+            role: 'user',
+            content: 'Let\'s Start'
+          }
+        ],
+        2000
+      );
       
       // Extract the opening statement from the AI response
       const openingStatement = content;

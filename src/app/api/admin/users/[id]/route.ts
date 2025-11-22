@@ -103,10 +103,16 @@ export async function GET(
     const casesCompleted = completedSessions.length;
 
     // Calculate total playtime (in seconds)
-    // Handle different field names: elapsedTime (seconds), duration (MINUTES - need to convert)
+    // Priority: timeSpent (MINUTES) > elapsedTime (seconds) > duration (MINUTES)
     const totalPlaytime = gameSessions.reduce((total: number, session: any) => {
-      // Try elapsedTime first (in seconds), then duration (in MINUTES, so multiply by 60)
-      const timeInSeconds = session.elapsedTime || (session.duration ? session.duration * 60 : 0);
+      let timeInSeconds = 0;
+      if (session.timeSpent && typeof session.timeSpent === 'number') {
+        timeInSeconds = Math.floor(session.timeSpent * 60); // Convert minutes to seconds
+      } else if (session.elapsedTime) {
+        timeInSeconds = session.elapsedTime; // Already in seconds
+      } else if (session.duration) {
+        timeInSeconds = session.duration * 60; // Convert minutes to seconds
+      }
       return total + timeInSeconds;
     }, 0);
 
@@ -254,7 +260,13 @@ export async function GET(
       recentActivity,
     };
 
-    return NextResponse.json(response);
+    return NextResponse.json(response, {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+      }
+    });
   } catch (error: any) {
     console.error('Error fetching user details:', error);
     return NextResponse.json({

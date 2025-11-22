@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { FORENSIC_AUDIT_SIMULATION_PROMPT } from '@/utils/prompts';
+import { runAI } from '@/utils/aiClient';
 
 export const maxDuration = 60;
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 export async function POST(request: NextRequest) {
   try {
@@ -18,10 +14,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
 
-    const completion = await openai.chat.completions.create({
-      // model: "gpt-4.1",
-      model: "gpt-4o-mini",
-      messages: [
+    const response = await runAI(
+      [
         {
           role: "system",
           content: FORENSIC_AUDIT_SIMULATION_PROMPT
@@ -31,11 +25,8 @@ export async function POST(request: NextRequest) {
           content: "Generate a new forensic audit scenario. Create a unique case with a company name, project type, and three specific financial anomalies from different domains (SAP/ERP manipulation, Vendor/GST irregularities, Manual documentation overrides). Include specific amounts in INR Cr format and provide an opening statement from the auditor to the CFO. Respond in JSON format with: caseTitle, keyAnomalies (array of 3 strings), and openingStatement."
         }
       ],
-      temperature: 0.8,
-      max_tokens: 2000,
-    });
-
-    const response = completion.choices[0]?.message?.content;
+      2000
+    );
     console.log('OpenAI Response received:', response ? 'Success' : 'No response');
 
     if (!response) {

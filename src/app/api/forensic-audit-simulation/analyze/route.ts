@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { FORENSIC_AUDIT_SIMULATION_PROMPT } from '@/utils/prompts';
+import { runAI } from '@/utils/aiClient';
 
 export const maxDuration = 60;
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,10 +18,8 @@ export async function POST(request: NextRequest) {
     
     // Handle hint requests
     if (action === 'get_hint') {
-      const completion = await openai.chat.completions.create({
-        // model: "gpt-4.1",
-        model: "gpt-4o-mini",
-        messages: [
+      auditorResponse = await runAI(
+        [
           {
             role: "system",
             content: FORENSIC_AUDIT_SIMULATION_PROMPT
@@ -43,11 +37,12 @@ Previous interactions: ${JSON.stringify(interactions)}
 Generate a helpful hint for the CFO's investigation.`
           }
         ],
-        temperature: 0.7,
-        max_tokens: 500,
-      });
-
-      auditorResponse = completion.choices[0]?.message?.content || "💡 Focus on the audit trail and timeline discrepancies in the evidence presented.";
+        500
+      );
+      
+      if (!auditorResponse) {
+        auditorResponse = "💡 Focus on the audit trail and timeline discrepancies in the evidence presented.";
+      }
       
     } else {
       // Handle CFO actions and responses
@@ -60,9 +55,8 @@ Generate a helpful hint for the CFO's investigation.`
         'custom_response': 'The CFO has provided a custom response to the audit inquiry.'
       };
 
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4.1",
-        messages: [
+      auditorResponse = await runAI(
+        [
           {
             role: "system",
             content: FORENSIC_AUDIT_SIMULATION_PROMPT
@@ -85,11 +79,12 @@ ${interactions.map((int: any) => `${int.type.toUpperCase()}: ${int.content}`).jo
 Generate the auditor's response with specific forensic evidence details.`
           }
         ],
-        temperature: 0.7,
-        max_tokens: 1000,
-      });
-
-      auditorResponse = completion.choices[0]?.message?.content || "Your inquiry has been noted. Please specify what aspect of the financial anomalies you would like to examine further.";
+        1000
+      );
+      
+      if (!auditorResponse) {
+        auditorResponse = "Your inquiry has been noted. Please specify what aspect of the financial anomalies you would like to examine further.";
+      }
     }
     
     // Enhanced CFO engagement scoring
@@ -134,9 +129,8 @@ Generate the auditor's response with specific forensic evidence details.`
     if (gameEnded) {
       // Generate final assessment using AI
       try {
-        const finalCompletion = await openai.chat.completions.create({
-          model: "gpt-4.1",
-          messages: [
+        const finalResponse = await runAI(
+          [
             {
               role: "system",
               content: FORENSIC_AUDIT_SIMULATION_PROMPT
@@ -161,11 +155,8 @@ Determine:
 Respond in JSON format: {"outcome": "escalation|internal_audit", "finalStatement": "detailed explanation"}`
             }
           ],
-          temperature: 0.6,
-          max_tokens: 500,
-        });
-
-        const finalResponse = finalCompletion.choices[0]?.message?.content;
+          500
+        );
         if (finalResponse) {
           try {
             const finalData = JSON.parse(finalResponse);

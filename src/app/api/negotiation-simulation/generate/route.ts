@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { NEGOTIATION_SIMULATION_PROMPTS } from '@/utils/prompts';
+import { runAI } from '@/utils/aiClient';
 
 export const maxDuration = 60; // Maximum allowed duration for Vercel hobby plan
 
@@ -16,21 +16,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid sub-game index' }, { status: 400 });
     }
 
-    // Try to use OpenAI API if configured in environment
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) {
-      console.log('No API key found, returning error');
-      return NextResponse.json({ error: 'API key not configured' }, { status: 500 });
-    }
-
     try {
-      console.log(`Attempting to generate negotiation simulation for sub-game ${subGameIndex} with OpenAI API`);
-      // Initialize OpenAI client with timeout settings
-      const openai = new OpenAI({ 
-        apiKey,
-        timeout: 45000,  // 45 second timeout for API calls
-        maxRetries: 2    // Allow more retries
-      });
+      console.log(`Attempting to generate negotiation simulation for sub-game ${subGameIndex}`);
       
       // Get the specific negotiation prompt for the selected sub-game
       const selectedScenario = NEGOTIATION_SIMULATION_PROMPTS[subGameIndex];
@@ -72,19 +59,15 @@ Make sure to:
 6. Vary all specific details like names, amounts, timelines, etc.
 `;
 
-      try {
-        // Make the API call with text response formatting
-        const completion = await openai.chat.completions.create({
-          model: "gpt-4o-mini",
-          // model: "gpt-4.1",
-          messages: [
-            {
-              role: 'system',
-              content: negotiationPrompt,
-            },
-            {
-              role: 'user',
-              content: `Generate a COMPLETELY NEW and UNIQUE negotiation simulation scenario (Session ID: ${Date.now()}). DO NOT use the exact details from the example scenario. Instead:
+      const simulationText = await runAI(
+        [
+          {
+            role: 'system',
+            content: negotiationPrompt,
+          },
+          {
+            role: 'user',
+            content: `Generate a COMPLETELY NEW and UNIQUE negotiation simulation scenario (Session ID: ${Date.now()}). DO NOT use the exact details from the example scenario. Instead:
 
 1. Create different company/organization names (avoid repeating any previous names)
 2. Use different character names and personalities  
@@ -96,44 +79,20 @@ Make sure to:
 Present the situation clearly and provide 4 dialogue options (A, B, C, D) for the participant to choose from. Make this scenario completely different from any previous scenarios while following the same learning objectives.
 
 IMPORTANT: Each scenario should feel like a real-world situation with authentic details, realistic stakes, and genuine negotiation challenges.`,
-            }
-          ],
-          temperature: 0.9, // Higher temperature for maximum variety
-          max_tokens: 3000, // Appropriate for initial scenario
-        });
-
-        const simulationText = completion.choices[0]?.message?.content;
-        
-        if (!simulationText) {
-          throw new Error('No content generated from OpenAI');
-        }
-
-        console.log('Successfully generated negotiation simulation scenario');
-        return NextResponse.json({ 
-          scenario: simulationText,
-          subGameIndex: subGameIndex
-        });
-
-      } catch (openaiError: any) {
-        console.error('OpenAI API error:', openaiError);
-        
-        // Provide more specific error messages
-        if (openaiError.code === 'rate_limit_exceeded') {
-          return NextResponse.json({ 
-            error: 'Rate limit exceeded. Please try again in a moment.' 
-          }, { status: 429 });
-        }
-        
-        if (openaiError.code === 'insufficient_quota') {
-          return NextResponse.json({ 
-            error: 'API quota exceeded. Please try again later.' 
-          }, { status: 503 });
-        }
-        
-        return NextResponse.json({ 
-          error: `OpenAI API error: ${openaiError.message}` 
-        }, { status: 500 });
+          }
+        ],
+        3000
+      );
+      
+      if (!simulationText) {
+        throw new Error('No content generated');
       }
+
+      console.log('Successfully generated negotiation simulation scenario');
+      return NextResponse.json({ 
+        scenario: simulationText,
+        subGameIndex: subGameIndex
+      });
 
     } catch (error: any) {
       console.error('Error in OpenAI processing:', error);

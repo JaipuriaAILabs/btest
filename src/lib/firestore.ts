@@ -109,10 +109,18 @@ export async function getUserGames(uid: string): Promise<UserStats> {
         return acc;
       }, {} as { [key: string]: { sessions: number; playtime: number; averageScore: number } });
 
-      // Add playtime from sessions for each game type (duration is in MINUTES, convert to seconds)
+      // Add playtime from sessions for each game type (timeSpent and duration are in MINUTES, convert to seconds)
       sessions.forEach(session => {
         if (gameTypeBreakdown[session.gameType]) {
-          const timeInSeconds = (session as any).elapsedTime || (session.duration ? session.duration * 60 : 0);
+          // Priority: timeSpent (MINUTES) > elapsedTime (seconds) > duration (MINUTES)
+          let timeInSeconds = 0;
+          if ((session as any).timeSpent && typeof (session as any).timeSpent === 'number') {
+            timeInSeconds = Math.floor((session as any).timeSpent * 60);
+          } else if ((session as any).elapsedTime) {
+            timeInSeconds = (session as any).elapsedTime;
+          } else if (session.duration) {
+            timeInSeconds = session.duration * 60;
+          }
           gameTypeBreakdown[session.gameType].playtime += timeInSeconds;
         }
       });
@@ -128,7 +136,17 @@ export async function getUserGames(uid: string): Promise<UserStats> {
           };
         }
         gameTypeBreakdown[session.gameType].sessions++;
-        const timeInSeconds = (session as any).elapsedTime || (session.duration ? session.duration * 60 : 0);
+        
+        // Priority: timeSpent (MINUTES) > elapsedTime (seconds) > duration (MINUTES)
+        let timeInSeconds = 0;
+        if ((session as any).timeSpent && typeof (session as any).timeSpent === 'number') {
+          timeInSeconds = Math.floor((session as any).timeSpent * 60);
+        } else if ((session as any).elapsedTime) {
+          timeInSeconds = (session as any).elapsedTime;
+        } else if (session.duration) {
+          timeInSeconds = session.duration * 60;
+        }
+        
         gameTypeBreakdown[session.gameType].playtime += timeInSeconds;
         gameTypeBreakdown[session.gameType].averageScore = 
           (gameTypeBreakdown[session.gameType].averageScore * (gameTypeBreakdown[session.gameType].sessions - 1) + 
@@ -188,7 +206,18 @@ export async function getGroupUsersWithGames(orgId: string): Promise<GroupStats>
     })) as GameSession[];
 
     // Calculate group stats
-    const totalPlaytime = sessions.reduce((sum, session) => sum + session.duration, 0);
+    // Priority: timeSpent (MINUTES) > elapsedTime (seconds) > duration (MINUTES)
+    const totalPlaytime = sessions.reduce((sum, session) => {
+      let timeInMinutes = 0;
+      if ((session as any).timeSpent && typeof (session as any).timeSpent === 'number') {
+        timeInMinutes = (session as any).timeSpent; // Already in minutes
+      } else if ((session as any).elapsedTime) {
+        timeInMinutes = Math.floor((session as any).elapsedTime / 60); // Convert seconds to minutes
+      } else if (session.duration) {
+        timeInMinutes = session.duration; // Already in minutes
+      }
+      return sum + timeInMinutes;
+    }, 0);
     const totalSessions = sessions.length;
     const averageUserPlaytime = users.length > 0 ? totalPlaytime / users.length : 0;
 
@@ -196,7 +225,15 @@ export async function getGroupUsersWithGames(orgId: string): Promise<GroupStats>
     const userPlaytimes = new Map<string, number>();
     sessions.forEach(session => {
       const current = userPlaytimes.get(session.userId) || 0;
-      userPlaytimes.set(session.userId, current + session.duration);
+      let timeInMinutes = 0;
+      if ((session as any).timeSpent && typeof (session as any).timeSpent === 'number') {
+        timeInMinutes = (session as any).timeSpent; // Already in minutes
+      } else if ((session as any).elapsedTime) {
+        timeInMinutes = Math.floor((session as any).elapsedTime / 60); // Convert seconds to minutes
+      } else if (session.duration) {
+        timeInMinutes = session.duration; // Already in minutes
+      }
+      userPlaytimes.set(session.userId, current + timeInMinutes);
     });
 
     const topUsers = users
@@ -218,7 +255,18 @@ export async function getGroupUsersWithGames(orgId: string): Promise<GroupStats>
         };
       }
       gameTypeStats[session.gameType].totalSessions++;
-      gameTypeStats[session.gameType].totalPlaytime += session.duration;
+      
+      // Priority: timeSpent (MINUTES) > elapsedTime (seconds) > duration (MINUTES)
+      let timeInMinutes = 0;
+      if ((session as any).timeSpent && typeof (session as any).timeSpent === 'number') {
+        timeInMinutes = (session as any).timeSpent; // Already in minutes
+      } else if ((session as any).elapsedTime) {
+        timeInMinutes = Math.floor((session as any).elapsedTime / 60); // Convert seconds to minutes
+      } else if (session.duration) {
+        timeInMinutes = session.duration; // Already in minutes
+      }
+      gameTypeStats[session.gameType].totalPlaytime += timeInMinutes;
+      
       gameTypeStats[session.gameType].averageScore = 
         (gameTypeStats[session.gameType].averageScore * (gameTypeStats[session.gameType].totalSessions - 1) + 
          (session.score || 0)) / gameTypeStats[session.gameType].totalSessions;
@@ -266,15 +314,36 @@ export async function getAllStats(): Promise<DashboardStats> {
     })) as GameSession[];
 
     // Calculate global stats
-    const totalPlaytime = sessions.reduce((sum, session) => sum + session.duration, 0);
+    // Priority: timeSpent (MINUTES) > elapsedTime (seconds) > duration (MINUTES)
+    const totalPlaytime = sessions.reduce((sum, session) => {
+      let timeInMinutes = 0;
+      if ((session as any).timeSpent && typeof (session as any).timeSpent === 'number') {
+        timeInMinutes = (session as any).timeSpent; // Already in minutes
+      } else if ((session as any).elapsedTime) {
+        timeInMinutes = Math.floor((session as any).elapsedTime / 60); // Convert seconds to minutes
+      } else if (session.duration) {
+        timeInMinutes = session.duration; // Already in minutes
+      }
+      return sum + timeInMinutes;
+    }, 0);
     const averageSessionDuration = sessions.length > 0 ? totalPlaytime / sessions.length : 0;
 
     // Top performing users
     const userStats = new Map<string, { playtime: number; score: number; sessions: number }>();
     sessions.forEach(session => {
       const current = userStats.get(session.userId) || { playtime: 0, score: 0, sessions: 0 };
+      
+      let timeInMinutes = 0;
+      if ((session as any).timeSpent && typeof (session as any).timeSpent === 'number') {
+        timeInMinutes = (session as any).timeSpent; // Already in minutes
+      } else if ((session as any).elapsedTime) {
+        timeInMinutes = Math.floor((session as any).elapsedTime / 60); // Convert seconds to minutes
+      } else if (session.duration) {
+        timeInMinutes = session.duration; // Already in minutes
+      }
+      
       userStats.set(session.userId, {
-        playtime: current.playtime + session.duration,
+        playtime: current.playtime + timeInMinutes,
         score: current.score + (session.score || 0),
         sessions: current.sessions + 1
       });
@@ -308,7 +377,18 @@ export async function getAllStats(): Promise<DashboardStats> {
         };
       }
       gameTypeStats[session.gameType].totalSessions++;
-      gameTypeStats[session.gameType].totalPlaytime += session.duration;
+      
+      // Priority: timeSpent (MINUTES) > elapsedTime (seconds) > duration (MINUTES)
+      let timeInMinutes = 0;
+      if ((session as any).timeSpent && typeof (session as any).timeSpent === 'number') {
+        timeInMinutes = (session as any).timeSpent; // Already in minutes
+      } else if ((session as any).elapsedTime) {
+        timeInMinutes = Math.floor((session as any).elapsedTime / 60); // Convert seconds to minutes
+      } else if (session.duration) {
+        timeInMinutes = session.duration; // Already in minutes
+      }
+      gameTypeStats[session.gameType].totalPlaytime += timeInMinutes;
+      
       gameTypeStats[session.gameType].averageScore = 
         (gameTypeStats[session.gameType].averageScore * (gameTypeStats[session.gameType].totalSessions - 1) + 
          (session.score || 0)) / gameTypeStats[session.gameType].totalSessions;

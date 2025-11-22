@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CRITICAL_THINKING_SIMULATION_PROMPT } from '@/utils/prompts';
+import { runAI } from '@/utils/aiClient';
 
 export async function POST(request: NextRequest) {
   try {
@@ -30,36 +31,19 @@ export async function POST(request: NextRequest) {
     }
     
     if (action === 'get_hint') {
-      const hintResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          // model: 'gpt-4.1',
-          messages: [
-            {
-              role: 'system',
-              content: systemPrompt
-            },
-            {
-              role: 'user',
-              content: `Round ${currentRound}: Please provide a hint for the ${userRole}. Current context: ${JSON.stringify(interactions.slice(-2))}`
-            }
-          ],
-          temperature: 0.7,
-          max_tokens: 1000
-        })
-      });
-
-      if (!hintResponse.ok) {
-        throw new Error('Failed to get hint');
-      }
-
-      const hintData = await hintResponse.json();
-      const hintContent = hintData.choices[0].message.content;
+      const hintContent = await runAI(
+        [
+          {
+            role: 'system',
+            content: systemPrompt
+          },
+          {
+            role: 'user',
+            content: `Round ${currentRound}: Please provide a hint for the ${userRole}. Current context: ${JSON.stringify(interactions.slice(-2))}`
+          }
+        ],
+        1000
+      );
       
       return NextResponse.json({
         fssaiResponse: hintContent,
@@ -68,7 +52,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Handle CEO/ED responses
-    const contextMessages = [
+    const contextMessages: Array<{role: 'system' | 'user' | 'assistant', content: string}> = [
       {
         role: 'system',
         content: systemPrompt
@@ -94,27 +78,7 @@ export async function POST(request: NextRequest) {
       content: input || action
     });
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        // model: 'gpt-4o-mini',
-        model: 'gpt-4.1',
-        messages: contextMessages,
-        temperature: 0.7,
-        max_tokens: 2000
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error('Failed to analyze response');
-    }
-
-    const data = await response.json();
-    let fssaiResponse = data.choices[0].message.content;
+    let fssaiResponse = await runAI(contextMessages, 2000);
     
     // Determine if game should end based on scenario
     const gameEnded = (currentRound >= maxRounds) || action === 'submit_final_position';
@@ -217,16 +181,9 @@ Evaluation of Evidence:
 Overall, [provide constructive feedback for improvement]`;
       }
 
-      const assessmentResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          // model: 'gpt-4o-mini',
-          model: 'gpt-4.1',
-          messages: [
+      try {
+        const assessment = await runAI(
+          [
             {
               role: 'system',
               content: assessmentPrompt
@@ -236,14 +193,8 @@ Overall, [provide constructive feedback for improvement]`;
               content: `Please evaluate the ${userRole}'s performance based on this conversation history: ${JSON.stringify(interactions)}. Focus on their critical thinking, evidence evaluation, and questioning approach.`
             }
           ],
-          temperature: 0.7,
-          max_tokens: 1500
-        })
-      });
-
-      if (assessmentResponse.ok) {
-        const assessmentData = await assessmentResponse.json();
-        const assessment = assessmentData.choices[0].message.content;
+          1500
+        );
         
         // Extract scores from the assessment - handle both /5 and /10 scales
         const insightfulnessMatch = assessment.match(/Insightful Questions:\s*(\d+)\/(5|10)/);
@@ -270,6 +221,18 @@ Overall, [provide constructive feedback for improvement]`;
         }
         
         finalStatement = assessment;
+      } catch (error) {
+        console.error('Error generating assessment:', error);
+        // Fallback to default scores if assessment fails
+        const defaultScore = scoreScale === '/10' ? 5 : 2;
+        scores = {
+          insightfulness: defaultScore,
+          evidenceEvaluation: defaultScore
+        };
+        finalVerdict = scenario === 'stranded_asset' ? 'rm_rejected' : 
+                      scenario === 'reliability_paradox' ? 'sanctions_enforced' :
+                      scenario === 'compliance_crucible' ? 'penalty_enforced' : 'ban_upheld';
+        finalStatement = 'Assessment unavailable. Please try again.';
       }
     }
     

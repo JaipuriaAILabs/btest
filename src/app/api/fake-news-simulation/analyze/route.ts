@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { calculateSimulationScore, formatFinalScores } from '@/utils/scoring';
+import { runAI } from '@/utils/aiClient';
 
 export const maxDuration = 60;
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 // Function to clean up generated content
 function cleanAnalysisContent(content: string): string {
@@ -73,10 +69,8 @@ export async function POST(request: NextRequest) {
       `;
     }
 
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      // model: "gpt-4.1",
-      messages: [
+    const response = await runAI(
+      [
         {
           role: "system",
           content: "You are FACTLOCK, a cyber forensics training AI. Provide detailed, educational analysis of misinformation cases using simple, clear language without markdown formatting or special symbols. Focus on being helpful and educational. ABSOLUTELY NO extra line breaks or spacing between paragraphs. Keep content compact and concise."
@@ -86,11 +80,8 @@ export async function POST(request: NextRequest) {
           content: prompt
         }
       ],
-      temperature: 0.7,
-      max_tokens: 2000,
-    });
-
-    const response = completion.choices[0]?.message?.content;
+      2000
+    );
 
     if (!response) {
       throw new Error('No response from OpenAI');

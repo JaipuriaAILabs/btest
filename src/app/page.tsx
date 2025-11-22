@@ -50,7 +50,7 @@ export default function Home() {
 
   const startGame = () => {
     checkAuthAndProceed(() => {
-      router.push(`/game?mode=quick`);
+      router.push(`/detective-simulation`);
     }, 'Police Investigation');
   };
 

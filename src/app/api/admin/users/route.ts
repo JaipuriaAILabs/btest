@@ -109,8 +109,16 @@ export async function GET(request: NextRequest) {
           const sessions = sessionsSnapshot.docs.map((doc: any) => doc.data());
 
           // Recalculate totalPlaytime from sessions
+          // Priority: timeSpent (MINUTES) > elapsedTime (seconds) > duration (MINUTES)
           const calculatedPlaytime = sessions.reduce((total: number, session: any) => {
-            const sessionTime = session.elapsedTime || (session.duration ? session.duration * 60 : 0);
+            let sessionTime = 0;
+            if (session.timeSpent && typeof session.timeSpent === 'number') {
+              sessionTime = Math.floor(session.timeSpent * 60); // Convert minutes to seconds
+            } else if (session.elapsedTime) {
+              sessionTime = session.elapsedTime; // Already in seconds
+            } else if (session.duration) {
+              sessionTime = session.duration * 60; // Convert minutes to seconds
+            }
             return total + sessionTime;
           }, 0);
 
@@ -130,6 +138,12 @@ export async function GET(request: NextRequest) {
       users,
       total: users.length,
       role: adminUser.userData.role,
+    }, {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        'Pragma': 'no-cache',
+        'Expires': '0',
+      }
     });
   } catch (error) {
     console.error('Error fetching users:', error);

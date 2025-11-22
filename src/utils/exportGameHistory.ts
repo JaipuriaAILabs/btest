@@ -271,7 +271,7 @@ export const exportToPDF = (gameHistory: GameSession[], userName: string = 'User
             `${game.scoreBreakdown.parameter2}/${maxScore}`
           ]);
         }
-        if (game.scoreBreakdown.parameter3Name && game.scoreBreakdown.parameter3 > 0) {
+        if (game.scoreBreakdown.parameter3Name && game.scoreBreakdown.parameter3 !== undefined && game.scoreBreakdown.parameter3 > 0) {
           scoreDetails.push([
             game.scoreBreakdown.parameter3Name,
             `${game.scoreBreakdown.parameter3}/${maxScore}`
@@ -349,15 +349,55 @@ export const exportToPDF = (gameHistory: GameSession[], userName: string = 'User
   }
 };
 
+// Helper function to clean HTML from analysis text
+const cleanAnalysisText = (htmlText: string): string => {
+  if (!htmlText) return '';
+
+  // Remove HTML tags and decode entities
+  let text = htmlText
+    .replace(/<div[^>]*>/gi, '\n')
+    .replace(/<\/div>/gi, '\n')
+    .replace(/<p[^>]*>/gi, '\n')
+    .replace(/<\/p>/gi, '\n')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<h4[^>]*>/gi, '\n\n')
+    .replace(/<\/h4>/gi, ':\n')
+    .replace(/<ul[^>]*>/gi, '\n')
+    .replace(/<\/ul>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '  • ')
+    .replace(/<\/li>/gi, '\n')
+    .replace(/<strong>/gi, '')
+    .replace(/<\/strong>/gi, '')
+    .replace(/<span[^>]*>/gi, '')
+    .replace(/<\/span>/gi, '')
+    .replace(/<[^>]+>/g, '') // Remove any remaining tags
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\n\s*\n\s*\n/g, '\n\n') // Replace multiple newlines with double newline
+    .trim();
+
+  return text;
+};
+
 // Export single game report to PDF
 export const exportSingleGameToPDF = (game: GameSession, userName: string = 'User') => {
   try {
     const doc = new jsPDF();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 14;
+    const maxLineWidth = pageWidth - (margin * 2);
+    const bottomMargin = 20; // Space for footer
+    const maxYPos = pageHeight - bottomMargin;
 
     // Add title
     doc.setFontSize(20);
     doc.setFont('helvetica', 'bold');
-    doc.text('Game Report', 14, 20);
+    doc.text('Game Report', margin, 20);
 
     // Add game details
     // Determine scenario for food-safety games
@@ -376,34 +416,40 @@ export const exportSingleGameToPDF = (game: GameSession, userName: string = 'Use
     
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    doc.text(gameLabel, 14, 35);
+    doc.text(gameLabel, margin, 35);
 
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
     let yPos = 45;
 
     if (game.caseTitle) {
-      const titleLines = doc.splitTextToSize(`Case: ${game.caseTitle}`, 170);
-      doc.text(titleLines, 14, yPos);
+      const titleLines = doc.splitTextToSize(`Case: ${game.caseTitle}`, maxLineWidth);
+      doc.text(titleLines, margin, yPos);
       yPos += titleLines.length * 6;
     }
 
-    doc.text(`Status: ${game.caseSolved ? 'Solved' : 'Incomplete'}`, 14, yPos);
+    doc.text(`Status: ${game.caseSolved ? 'Solved' : 'Incomplete'}`, margin, yPos);
     yPos += 6;
-    doc.text(`Date: ${formatDate(game.startedAt)}`, 14, yPos);
+    doc.text(`Date: ${formatDate(game.startedAt)}`, margin, yPos);
     yPos += 6;
-    doc.text(`Duration: ${formatDuration(game.duration)}`, 14, yPos);
+    doc.text(`Duration: ${formatDuration(game.duration)}`, margin, yPos);
     yPos += 6;
-    doc.text(`Hints Used: ${game.hints || 0}`, 14, yPos);
+    doc.text(`Hints Used: ${game.hints || 0}`, margin, yPos);
     yPos += 6;
-    doc.text(`Overall Score: ${game.score || 0}`, 14, yPos);
+    doc.text(`Overall Score: ${game.score || 0}`, margin, yPos);
     yPos += 12;
 
     // Add 3-parameter scores
     if (game.scoreBreakdown) {
+      // Check if we need a new page
+      if (yPos > maxYPos - 40) {
+        doc.addPage();
+        yPos = 20;
+      }
+
       doc.setFontSize(12);
       doc.setFont('helvetica', 'bold');
-      doc.text('Performance Breakdown', 14, yPos);
+      doc.text('Performance Breakdown', margin, yPos);
       yPos += 8;
 
       const scoreDetails: string[][] = [];
@@ -421,7 +467,7 @@ export const exportSingleGameToPDF = (game: GameSession, userName: string = 'Use
           `${game.scoreBreakdown.parameter2}/${maxScore}`
         ]);
       }
-      if (game.scoreBreakdown.parameter3Name && game.scoreBreakdown.parameter3 > 0) {
+      if (game.scoreBreakdown.parameter3Name && game.scoreBreakdown.parameter3 !== undefined && game.scoreBreakdown.parameter3 > 0) {
         scoreDetails.push([
           game.scoreBreakdown.parameter3Name,
           `${game.scoreBreakdown.parameter3}/${maxScore}`
@@ -445,6 +491,7 @@ export const exportSingleGameToPDF = (game: GameSession, userName: string = 'Use
             0: { cellWidth: 120 },
             1: { cellWidth: 40 },
           },
+          margin: { bottom: bottomMargin }
         });
 
         yPos = (doc as any).lastAutoTable.finalY + 10;
@@ -452,45 +499,82 @@ export const exportSingleGameToPDF = (game: GameSession, userName: string = 'Use
 
       // Add summary
       if (game.scoreBreakdown.summary) {
+        // Check if we need a new page for summary
+        if (yPos > maxYPos - 30) {
+          doc.addPage();
+          yPos = 20;
+        }
+
         doc.setFontSize(10);
         doc.setFont('helvetica', 'bold');
-        doc.text('Summary:', 14, yPos);
+        doc.text('Summary:', margin, yPos);
         yPos += 6;
 
         doc.setFont('helvetica', 'normal');
-        const summaryLines = doc.splitTextToSize(game.scoreBreakdown.summary, 170);
-        doc.text(summaryLines, 14, yPos);
-        yPos += summaryLines.length * 5 + 10;
+        const summaryLines = doc.splitTextToSize(game.scoreBreakdown.summary, maxLineWidth);
+        
+        // Add summary lines with page break handling
+        for (let i = 0; i < summaryLines.length; i++) {
+          if (yPos > maxYPos) {
+            doc.addPage();
+            yPos = 20;
+          }
+          doc.text(summaryLines[i], margin, yPos);
+          yPos += 5;
+        }
+        
+        yPos += 10;
       }
     }
 
     // Add analysis if available
     if (game.analysis) {
-      if (yPos > 250) {
+      // Check if we need a new page for analysis header
+      if (yPos > maxYPos - 20) {
         doc.addPage();
         yPos = 20;
       }
 
       doc.setFontSize(12);
       doc.setFont('helvetica', 'bold');
-      doc.text('Detailed Analysis:', 14, yPos);
+      doc.text('Analysis & Conclusion', margin, yPos);
       yPos += 8;
+
+      // Clean HTML from analysis
+      const cleanedAnalysis = cleanAnalysisText(game.analysis);
 
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
-      const analysisLines = doc.splitTextToSize(game.analysis, 170);
-      doc.text(analysisLines, 14, yPos);
+      
+      // Split analysis into lines
+      const analysisLines = doc.splitTextToSize(cleanedAnalysis, maxLineWidth);
+      
+      // Add analysis lines with automatic page breaks
+      for (let i = 0; i < analysisLines.length; i++) {
+        // Check if we need a new page
+        if (yPos > maxYPos) {
+          doc.addPage();
+          yPos = 20;
+        }
+        
+        doc.text(analysisLines[i], margin, yPos);
+        yPos += 4.5; // Line height for font size 9
+      }
     }
 
-    // Add footer
-    doc.setFontSize(8);
-    doc.setFont('helvetica', 'normal');
-    doc.text(
-      `Generated on ${new Date().toLocaleDateString()} for ${userName}`,
-      doc.internal.pageSize.getWidth() / 2,
-      doc.internal.pageSize.getHeight() - 10,
-      { align: 'center' }
-    );
+    // Add footer to all pages
+    const pageCount = doc.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'normal');
+      doc.text(
+        `Generated on ${new Date().toLocaleDateString()} for ${userName} | Page ${i} of ${pageCount}`,
+        pageWidth / 2,
+        pageHeight - 10,
+        { align: 'center' }
+      );
+    }
 
     // Generate filename
     const timestamp = new Date().toISOString().split('T')[0];

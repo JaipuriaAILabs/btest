@@ -61,13 +61,7 @@ export default function GameContent() {
     analyzedEvidence: [],
     currentAction: null,
     currentResponse: '',
-    hints: [
-      "Remember to carefully read the crime scene description for initial clues.",
-      "Pay attention to discrepancies in suspects' statements.",
-      "Physical evidence often contains crucial information.",
-      "The murder weapon may provide insights about the killer.",
-      "Consider motive, opportunity, and means for each suspect."
-    ],
+    hints: [], // Hints will be fetched from AI dynamically
     currentHint: 0,
     currentSuspect: null,
     gameOver: false
@@ -99,10 +93,10 @@ export default function GameContent() {
     setLoading(true);
 
     try {
-      const response = await fetch('/api/start-game', {
+      const response = await fetch('/api/detective-simulation/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'quick' })
+        body: JSON.stringify({})
       });
 
       if (!response.ok) {
@@ -134,7 +128,8 @@ export default function GameContent() {
         currentResponse: '',
         gameOver: false,
         arrestResult: undefined,
-        hints: data.hints || []
+        hints: [], // Start with empty hints - will be generated on demand
+        correctSuspect: data.murderer // Store the correct suspect (hidden from UI)
       }));
       setResetKey(prev => prev + 1);
     } catch (error) {
@@ -204,13 +199,14 @@ export default function GameContent() {
       // Track this action in the session
       await addAction(`Interrogated ${suspect}`);
       
-      const response = await fetch('/api/interrogate', {
+      const response = await fetch('/api/detective-simulation/interact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          action: 'interrogate',
           suspect,
           caseDetails: gameState.caseDetails,
-          interrogatedSuspects: gameState.interrogatedSuspects
+          murderer: gameState.correctSuspect
         })
       });
 
@@ -249,13 +245,14 @@ export default function GameContent() {
       await addEvidence(`Analyzed: ${evidence}`);
       await addAction(`Analyzed evidence: ${evidence}`);
       
-      const response = await fetch('/api/analyze', {
+      const response = await fetch('/api/detective-simulation/interact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          action: 'analyze',
           evidence,
           caseDetails: gameState.caseDetails,
-          analyzedEvidence: gameState.analyzedEvidence
+          murderer: gameState.correctSuspect
         })
       });
 
@@ -298,18 +295,21 @@ export default function GameContent() {
       // Track the arrest action
       await addAction(`Arrested ${suspect}`);
       
-      const res = await fetch('/api/arrest', {
+      const res = await fetch('/api/detective-simulation/interact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          action: 'arrest',
           suspectName: suspect,
           gameState: {
             suspects: gameState.suspects,
+            murderer: gameState.correctSuspect,
             caseDetails: gameState.caseDetails,
             interrogatedSuspects: gameState.interrogatedSuspects,
-            analyzedEvidence: gameState.analyzedEvidence
+            analyzedEvidence: gameState.analyzedEvidence,
+            hintsUsed: gameState.currentHint
           }
         }),
       });
@@ -401,19 +401,65 @@ export default function GameContent() {
     }
   };
 
+  // Get hint from AI
+  const getHint = async () => {
+    if (loading) return;
+    
+    setLoading(true);
+    try {
+      // Track hint usage
+      await incrementHints();
+      
+      const response = await fetch('/api/detective-simulation/interact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'hint',
+          caseDetails: gameState.caseDetails,
+          murderer: gameState.correctSuspect
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to get hint');
+      }
+
+      const data = await response.json();
+      
+      // Add the new hint to the hints array
+      setGameState(prev => ({
+        ...prev,
+        hints: [...prev.hints, data.hint],
+        currentHint: prev.hints.length // Set to show the new hint
+      }));
+    } catch (error) {
+      console.error('Error getting hint:', error);
+      alert('Failed to get hint. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+  
   // navigate b/w hints
   const nextHint = async () => {
-    if (gameState.currentHint >= gameState.hints.length - 1) return;
-    
-    setGameState(prev => ({
-      ...prev,
-      currentHint: prev.currentHint + 1
-    }));
+    if (gameState.currentHint >= gameState.hints.length - 1) {
+      // Request a new hint from AI
+      await getHint();
+    } else {
+      // Just navigate to next existing hint
+      setGameState(prev => ({
+        ...prev,
+        currentHint: prev.currentHint + 1
+      }));
+    }
   };
 
   // show hint
   const getCurrentHint = () => {
-    return gameState.hints[gameState.currentHint] || "No more hints available.";
+    if (gameState.hints.length === 0) {
+      return "Click 'Next Hint' to get your first hint from the detective.";
+    }
+    return gameState.hints[gameState.currentHint] || gameState.hints[gameState.hints.length - 1];
   };
 
   // end interrogation or analyssis
@@ -603,7 +649,7 @@ export default function GameContent() {
             >
               {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
             </ShimmerButton>
-            {gameState.hints.length < gameState.hints.length && (
+            {!loading && (
               <ShimmerButton
                 onClick={nextHint}
                 className="px-3 py-1"

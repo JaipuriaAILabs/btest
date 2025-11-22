@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { FINANCIAL_NAGOTIATION_SIMULATION_PROMPTS } from '@/utils/prompts';
 import { calculateSimulationScore, formatFinalScores } from '@/utils/scoring';
+import { runAI } from '@/utils/aiClient';
 
 export const maxDuration = 60;
 
@@ -43,20 +43,6 @@ export async function POST(request: NextRequest) {
       isFinalTurn = true;
     }
 
-    // Get API key
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) {
-      console.log('No API key found, returning error');
-      return NextResponse.json({ error: 'API key not configured' }, { status: 500 });
-    }
-
-    // Initialize OpenAI client
-    const openai = new OpenAI({ 
-      apiKey,
-      timeout: 45000,  // 45 second timeout for API calls
-      maxRetries: 2    // Allow more retries
-    });
-    
     // Create the system prompt based on the scenario
     const systemPrompt = `
 You are a Financial Investigation Training Simulation AI. Continue this financial forensics scenario based on the following configuration:
@@ -104,10 +90,8 @@ ${messages.map(msg => `${msg.role}: ${msg.content}`).join('\n')}
 
     try {
       // Make the API call
-      const completion = await openai.chat.completions.create({
-        // model: "gpt-4o-mini",
-        model: "gpt-4.1",
-        messages: [
+      const response = await runAI(
+        [
           {
             role: 'system',
             content: systemPrompt,
@@ -117,14 +101,11 @@ ${messages.map(msg => `${msg.role}: ${msg.content}`).join('\n')}
             content: userInput,
           }
         ],
-        temperature: 0.7,
-        max_tokens: isFinalTurn ? 4000 : 3000,
-      });
-
-      const response = completion.choices[0]?.message?.content;
+        isFinalTurn ? 4000 : 3000
+      );
       
       if (!response) {
-        throw new Error('No response generated from OpenAI');
+        throw new Error('No response generated');
       }
 
       // If it's the final turn, calculate the 3-parameter scores
@@ -166,23 +147,10 @@ ${messages.map(msg => `${msg.role}: ${msg.content}`).join('\n')}
         formattedScores: formattedScores
       });
 
-    } catch (openaiError: any) {
-      console.error('OpenAI API error:', openaiError);
-      
-      if (openaiError.code === 'rate_limit_exceeded') {
-        return NextResponse.json({ 
-          error: 'Rate limit exceeded. Please try again in a moment.' 
-        }, { status: 429 });
-      }
-      
-      if (openaiError.code === 'insufficient_quota') {
-        return NextResponse.json({ 
-          error: 'API quota exceeded. Please try again later.' 
-        }, { status: 503 });
-      }
-      
+    } catch (aiError: any) {
+      console.error('AI API error:', aiError);
       return NextResponse.json({ 
-        error: `OpenAI API error: ${openaiError.message}` 
+        error: `AI API error: ${aiError.message}` 
       }, { status: 500 });
     }
 
@@ -195,32 +163,19 @@ ${messages.map(msg => `${msg.role}: ${msg.content}`).join('\n')}
 }
 
 async function handleHintRequest(selectedScenario: any, messages: any[], currentTurn: number) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json({ error: 'API key not configured' }, { status: 500 });
-  }
-
-  const openai = new OpenAI({ 
-    apiKey,
-    timeout: 30000,
-    maxRetries: 2
-  });
-
   const hintPrompt = `
 Based on this financial investigation scenario and the current conversation state, provide a helpful hint.
 
 Current turn: ${currentTurn}/5
 Conversation so far:
-${messages.map(msg => `${msg.role}: ${msg.content}`).join('\n')}
+${messages.map((msg: any) => `${msg.role}: ${msg.content}`).join('\n')}
 
 Provide a concise, actionable hint that helps the user improve their investigation approach without giving away the exact answer. The hint should be 1-2 sentences and focus on investigation strategy or audit procedure.
 `;
 
   try {
-    const completion = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
-      // model: "gpt-4.1",
-      messages: [
+    const hint = await runAI(
+      [
         {
           role: 'system',
           content: hintPrompt,
@@ -230,11 +185,8 @@ Provide a concise, actionable hint that helps the user improve their investigati
           content: "Please provide a helpful financial investigation hint for this situation.",
         }
       ],
-      temperature: 0.5,
-      max_tokens: 200,
-    });
-
-    const hint = completion.choices[0]?.message?.content;
+      200
+    );
     
     return NextResponse.json({ 
       hint: hint || 'Focus on asking specific questions about documentation and cross-verifying information.'

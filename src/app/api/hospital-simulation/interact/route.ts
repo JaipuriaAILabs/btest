@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { HOSPITAL_CRISIS_SIMULATION_PROMPT } from '@/utils/prompts';
 import { calculateSimulationScore, formatFinalScores } from '@/utils/scoring';
+import { runAI } from '@/utils/aiClient';
 
 export const maxDuration = 60;
 
@@ -31,20 +31,6 @@ export async function POST(request: NextRequest) {
       isRound7Complete = true;
     }
 
-    // Get API key
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) {
-      console.log('No API key found, returning error');
-      return NextResponse.json({ error: 'API key not configured' }, { status: 500 });
-    }
-
-    // Initialize OpenAI client
-    const openai = new OpenAI({ 
-      apiKey,
-      timeout: 45000,  // 45 second timeout for API calls
-      maxRetries: 2    // Allow more retries
-    });
-    
     // Create the user message based on input
     let userMessage = "";
     if (isRound7Complete) {
@@ -63,10 +49,8 @@ Provide detailed feedback on the user's performance across all 7 rounds.`;
 
     // Make the API call
     try {
-      const completion = await openai.chat.completions.create({
-        // model: "gpt-4.1",
-        model: "gpt-4o-mini",
-        messages: [
+      const responseText = await runAI(
+        [
           {
             role: 'system',
             content: HOSPITAL_CRISIS_SIMULATION_PROMPT,
@@ -88,11 +72,8 @@ Provide detailed feedback on the user's performance across all 7 rounds.`;
             content: userMessage
           }
         ],
-        temperature: 0.7,
-        max_tokens: 4000,
-      });
-
-      const responseText = completion.choices[0]?.message?.content;
+        4000
+      );
 
       if (!responseText) {
         console.log('No response text in API response');

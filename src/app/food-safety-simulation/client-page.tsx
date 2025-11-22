@@ -319,7 +319,7 @@ export default function FoodSafetySimulationClientPage() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-cyan-50 via-teal-50 to-blue-50 dark:from-gray-900 dark:via-cyan-900 dark:to-teal-900">
       <GameHeader 
-        gameTitle="Food Safety Simulation"
+        gameTitle="Critical Thinking Simulation"
         showTimestamp={true}
         startTiming={sessionStartTime !== null && !gameState.gameEnded}
         gameEnded={gameState.gameEnded}

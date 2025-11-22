@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { FINANCIAL_NAGOTIATION_SIMULATION_PROMPTS } from '@/utils/prompts';
+import { runAI } from '@/utils/aiClient';
 
 export const maxDuration = 60;
 
@@ -18,20 +18,6 @@ export async function POST(request: NextRequest) {
 
     // Get the specific scenario configuration
     const selectedScenario = FINANCIAL_NAGOTIATION_SIMULATION_PROMPTS[subGameIndex];
-
-    // Get API key
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) {
-      console.log('No API key found, returning error');
-      return NextResponse.json({ error: 'API key not configured' }, { status: 500 });
-    }
-
-    // Initialize OpenAI client
-    const openai = new OpenAI({ 
-      apiKey,
-      timeout: 45000,  // 45 second timeout for API calls
-      maxRetries: 2    // Allow more retries
-    });
 
     // Create the system prompt for scenario generation
     const systemPrompt = `
@@ -57,14 +43,12 @@ The scenario should be immersive, educational, and challenging while remaining r
 Start the scenario with context setting and your role, then present the initial situation that requires investigation.
 `;
 
-    console.log('Making OpenAI API call for financial simulation generation');
+    console.log('Making AI API call for financial simulation generation');
 
     try {
       // Make the API call
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        // model: "gpt-4.1",
-        messages: [
+      const simulationText = await runAI(
+        [
           {
             role: 'system',
             content: systemPrompt,
@@ -76,36 +60,20 @@ Start the scenario with context setting and your role, then present the initial 
                                     'Advanced'} level financial investigation scenario.`,
           }
         ],
-        temperature: 0.8,
-        max_tokens: 3000,
-      });
-
-      const simulationText = completion.choices[0]?.message?.content;
+        3000
+      );
       
       if (!simulationText) {
-        throw new Error('No simulation text generated from OpenAI');
+        throw new Error('No simulation text generated');
       }
 
       console.log('Successfully generated Financial Investigation simulation');
       return NextResponse.json({ simulation: simulationText });
 
-    } catch (openaiError: any) {
-      console.error('OpenAI API error:', openaiError);
-      
-      if (openaiError.code === 'rate_limit_exceeded') {
-        return NextResponse.json({ 
-          error: 'Rate limit exceeded. Please try again in a moment.' 
-        }, { status: 429 });
-      }
-      
-      if (openaiError.code === 'insufficient_quota') {
-        return NextResponse.json({ 
-          error: 'API quota exceeded. Please try again later.' 
-        }, { status: 503 });
-      }
-      
+    } catch (aiError: any) {
+      console.error('AI API error:', aiError);
       return NextResponse.json({ 
-        error: `OpenAI API error: ${openaiError.message}` 
+        error: `AI API error: ${aiError.message}` 
       }, { status: 500 });
     }
 

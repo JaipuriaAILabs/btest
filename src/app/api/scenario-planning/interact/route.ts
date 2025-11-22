@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
 import { SCENARIO_PLANNING_SIMULATIONS } from '@/utils/prompts';
 import { calculateSimulationScore, formatFinalScores } from '@/utils/scoring';
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+import { runAI } from '@/utils/aiClient';
 
 export async function POST(request: NextRequest) {
   try {
@@ -56,22 +52,17 @@ Format your response as a clear, structured summary that the user can use for th
 
 Generate your response now. Remember: ${isExiting ? 'Provide a structured summary of insights gathered during the session.' : 'Ask ONE clear, probing question that builds on the conversation.'}`;
 
-    // Call OpenAI
-    const completion = await openai.chat.completions.create({
-      // model: "gpt-4.1",
-      model: "gpt-4o-mini",
-      messages: [
+    // Call AI
+    const response = await runAI(
+      [
         { role: 'system', content: systemPrompt },
         ...messages.map((msg: any) => ({
           role: msg.role,
           content: msg.content
         }))
       ],
-      temperature: 0.5,
-      max_tokens: 5000,
-    });
-
-    let response = completion.choices[0]?.message?.content || 'I apologize, but I encountered an issue. Please try again.';
+      5000
+    ) || 'I apologize, but I encountered an issue. Please try again.';
 
     // Check if conversation should end
     // ONLY end if:
@@ -102,6 +93,7 @@ Generate your response now. Remember: ${isExiting ? 'Provide a structured summar
     );
 
     // If exiting, append scoring information to the summary
+    let finalResponse = response;
     if (isExiting && shouldComplete) {
       const allContent = [...messages, { role: 'assistant', content: response }]
         .map((m: any) => m.content)
@@ -110,12 +102,12 @@ Generate your response now. Remember: ${isExiting ? 'Provide a structured summar
       const scoreCalc = calculateSimulationScore('SCENARIO_PLANNING_SIMULATION', allContent, null, messages);
       const formattedScores = formatFinalScores(scoreCalc, 'SCENARIO_PLANNING_SIMULATION');
 
-      response = `${response}\n\n---\n\n## Performance Evaluation\n\n${formattedScores}`;
+      finalResponse = `${response}\n\n---\n\n## Performance Evaluation\n\n${formattedScores}`;
     }
 
     return NextResponse.json({
-      response,
-      summary: isExiting ? response : undefined,
+      response: finalResponse,
+      summary: isExiting ? finalResponse : undefined,
       isComplete: shouldComplete,
     });
 
