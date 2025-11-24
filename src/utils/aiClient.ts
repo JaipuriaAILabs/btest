@@ -2,8 +2,10 @@ import OpenAI from "openai";
 
 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-const PRIMARY_MODEL = "gpt-4.1";
-const FALLBACK_MODEL = "gpt-4o-mini";
+// const PRIMARY_MODEL = "gpt-4.1";
+const PRIMARY_MODEL = "gpt-4o-mini";
+// const FALLBACK_MODEL = "gpt-4o-mini";
+const FALLBACK_MODEL = "gpt-4o";
 
 export function extractText(resp: any): string {
   if (!resp) return "";
