@@ -43,7 +43,7 @@ export default function FoodSafetySimulationClientPage() {
     scenario: '',
     interactions: [],
     currentRound: 0,
-    maxRounds: 7,
+    maxRounds: 5,
     gameStarted: false,
     gameEnded: false,
     scenarioSelected: false,
@@ -59,7 +59,7 @@ export default function FoodSafetySimulationClientPage() {
   }, []);
 
   const selectScenario = (scenario: 'maggi' | 'stranded_asset' | 'reliability_paradox' | 'compliance_crucible') => {
-    let maxRounds = 7; // default for all scenarios now set to 7
+    let maxRounds = 5; // default for all scenarios now set to 5
     setGameState(prev => ({
       ...prev,
       selectedScenario: scenario,
@@ -131,7 +131,7 @@ export default function FoodSafetySimulationClientPage() {
   };
 
   const handleCEOResponse = async (action: string, input?: string) => {
-    if (gameState.currentRound >= gameState.maxRounds || gameState.gameEnded) return;
+    if (gameState.currentRound > gameState.maxRounds || gameState.gameEnded) return;
 
     setLoading(true);
     try {
@@ -188,14 +188,14 @@ export default function FoodSafetySimulationClientPage() {
           ...prev,
           interactions: newInteractions,
           currentRound: prev.currentRound + 1,
-          gameEnded: data.gameEnded || prev.currentRound + 1 >= prev.maxRounds,
+          gameEnded: data.gameEnded || prev.currentRound + 1 > prev.maxRounds,
           scores: data.scores,
           finalVerdict: data.finalVerdict,
           finalStatement: data.finalStatement
         }));
 
         // Update user stats when game ends
-        if (data.gameEnded || gameState.currentRound + 1 >= gameState.maxRounds) {
+        if (data.gameEnded || gameState.currentRound + 1 > gameState.maxRounds) {
           // Capture elapsed time before ending session
           if (sessionStartTime) {
             const endTime = new Date();
@@ -301,7 +301,7 @@ export default function FoodSafetySimulationClientPage() {
       scenario: '',
       interactions: [],
       currentRound: 0,
-      maxRounds: 7,
+      maxRounds: 5,
       gameStarted: false,
       gameEnded: false,
       scenarioSelected: false,
@@ -370,7 +370,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'CEO, Nestlé India'],
                         ['Opponent', 'Head of FSSAI'],
                         ['Stakes', '38,000 tons of product, nationwide ban'],
-                        ['Rounds', '7 exchanges'],
+                        ['Rounds', '5 exchanges'],
                       ],
                       desc:
                         'The FSSAI has issued a nationwide ban claiming excess lead and MSG. Use critical thinking to challenge their evidence and save your product.',
@@ -388,7 +388,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'ED, Planning & Strategy'],
                         ['Opponent', 'RE Investment Board'],
                         ['Stakes', '₹2,000 Crore R&M decision, ESG rating'],
-                        ['Rounds', '7 exchanges'],
+                        ['Rounds', '5 exchanges'],
                       ],
                       desc:
                         'A 25-year-old thermal unit needs ₹2,000 Cr R&M. The RE Board argues for retirement in favor of a Solar-Wind Hybrid Park. Defend your thermal asset.',
@@ -406,7 +406,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'ED, Operations (Vindyachal)'],
                         ['Opponent', 'Corporate Centre Regulatory'],
                         ['Stakes', '₹750 Crore penalty, ABT suspension'],
-                        ['Rounds', '7 exchanges'],
+                        ['Rounds', '5 exchanges'],
                       ],
                       desc:
                         'A 660 MW unit trip blamed on maintenance lapse. Corporate Centre demands ₹750 Cr penalty. Question the causality and defend your operations team.',
@@ -424,7 +424,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'ED, Commercial Operations'],
                         ['Opponent', 'CERC Audit Team'],
                         ['Stakes', '₹500 Crore tariff penalty, efficiency downgrade'],
-                        ['Rounds', '7 exchanges'],
+                        ['Rounds', '5 exchanges'],
                       ],
                       desc:
                         'CERC claims Auxiliary Consumption breach at Farakka. Face ₹500 Cr retrospective penalty. Challenge their methodology and data assumptions.',

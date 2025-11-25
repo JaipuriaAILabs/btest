@@ -25,15 +25,15 @@ export async function POST(request: NextRequest) {
 
     const userInput = lastUserMessage.content;
 
-    // Check if we're at round 7 and need to auto-complete
-    let isRound7Complete = false;
-    if (currentRound >= 7 || userInput.toLowerCase().includes('exit')) {
-      isRound7Complete = true;
+    // Check if we're at round 5 and need to auto-complete
+    let isRound5Complete = false;
+    if (currentRound >= 5 || userInput.toLowerCase().includes('exit')) {
+      isRound5Complete = true;
     }
 
     // Create the user message based on input
     let userMessage = "";
-    if (isRound7Complete) {
+    if (isRound5Complete) {
       userMessage = `exit and provide a comprehensive performance evaluation that includes:
 
 **Final Scores:**
@@ -42,7 +42,7 @@ Resource Management: [score]/10
 Decision Clarity: [score]/10
 Overall Outcome: [summary outcome]
 
-Provide detailed feedback on the user's performance across all 7 rounds.`;
+Provide detailed feedback on the user's performance across all 5 rounds.`;
     } else {
       userMessage = userInput;
     }
@@ -82,10 +82,10 @@ Provide detailed feedback on the user's performance across all 7 rounds.`;
         }, { status: 500 });
       }
 
-      // If it's round 7 (final round), calculate the 3-parameter scores
+      // If it's round 5 (final round), calculate the 3-parameter scores
       let scoreData = null;
       let formattedScores = null;
-      if (isRound7Complete) {
+      if (isRound5Complete) {
         // Calculate scores using centralized scoring system
         const calculatedScores = calculateSimulationScore(
           'POWERPLANT_CRISIS_SIMULATION',
@@ -116,7 +116,7 @@ Provide detailed feedback on the user's performance across all 7 rounds.`;
       // Return the response in the format the client expects
       return NextResponse.json({
         response: responseText,
-        isComplete: isRound7Complete,
+        isComplete: isRound5Complete,
         score: scoreData,
         formattedScores: formattedScores
       });

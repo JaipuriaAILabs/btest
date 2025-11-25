@@ -2,31 +2,33 @@ import { NextRequest, NextResponse } from 'next/server';
 import { CRITICAL_THINKING_SIMULATION_PROMPT } from '@/utils/prompts';
 import { runAI } from '@/utils/aiClient';
 
+export const maxDuration = 60; // Maximum allowed duration for Vercel hobby plan
+
 export async function POST(request: NextRequest) {
   try {
     const { action, input, currentRound, interactions, caseTitle, scenario } = await request.json();
     
     // Determine system prompt based on scenario
     let systemPrompt = '';
-    let maxRounds = 6; // default for all scenarios (7 total rounds: 0-6)
+    let maxRounds = 5; // default for all scenarios (5 total rounds: 1-5)
     let userRole = 'CEO';
     
     if (scenario === 'stranded_asset') {
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 2: The Stranded Asset Conundrum. You are the Head of the NTPC RE Investment Board, and the user is the Executive Director of Planning & Strategy.`;
-      maxRounds = 6; // 7 total rounds (0-6)
+      maxRounds = 5; // 5 total rounds (1-5)
       userRole = 'ED (Planning & Strategy)';
     } else if (scenario === 'reliability_paradox') {
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 3: Reliability Paradox. You are the Executive Director (Commercial & Regulatory) from NTPC Corporate Centre, and the user is the Executive Director of Operations, NTPC Vindyachal STPS.`;
-      maxRounds = 6; // 7 total rounds (0-6)
+      maxRounds = 5; // 5 total rounds (1-5)
       userRole = 'ED (Operations)';
     } else if (scenario === 'compliance_crucible') {
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 4: The Compliance Crucible. You are the Head of the CERC Audit Team, and the user is the Executive Director of Commercial Operations, NTPC Corporate Centre.`;
-      maxRounds = 6; // 7 total rounds (0-6)
+      maxRounds = 5; // 5 total rounds (1-5)
       userRole = 'ED (Commercial Operations)';
     } else {
       // Default to Maggi Crisis
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
-      maxRounds = 6; // 7 total rounds (0-6)
+      maxRounds = 5; // 5 total rounds (1-5)
       userRole = 'CEO';
     }
     
