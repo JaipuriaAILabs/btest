@@ -6,13 +6,15 @@
     "dev": "next dev",
     "build": "ESLINT_WARN_ONLY=true next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "loadtest": "artillery run loadtest.yml"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
     "@langchain/openai": "^0.5.2",
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
+    "artillery-plugin-expect": "^2.21.0",
     "chart.js": "^4.5.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -26,7 +28,7 @@
     "langchain": "^0.3.19",
     "lucide-react": "^0.508.0",
     "motion": "^12.10.5",
-    "next": "^15.2.4",
+    "next": "15.5.9",
     "openai": "^4.91.0",
     "react": "^19.0.0",
     "react-chartjs-2": "^5.3.0",
