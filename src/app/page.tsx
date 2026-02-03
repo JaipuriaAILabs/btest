@@ -701,7 +701,7 @@ export default function Home() {
               {/* Footer */}
               <div className="text-center pt-8 border-t border-gray-300">
                 <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                 AIMA | All India Management Association (AIMA).
+                 @2026 | Parasmani.
                 </p>
               </div>
             </div>
