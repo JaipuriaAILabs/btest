@@ -34,8 +34,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { name: 'Admin Panel', href: '/admin', icon: ShieldCheckIcon },
     { name: 'User Management', href: '/admin/users', icon: UserIcon },
     { name: 'Organizations', href: '/admin/organizations', icon: BuildingIcon },
-    { name: 'Game Analytics', href: '/admin/analytics', icon: ChartBarIcon },
-    { name: 'Content Management', href: '/admin/content', icon: CogIcon },
+    { name: 'Game Analytics', href: '/dashboard/admin', icon: ChartBarIcon },
+    { name: 'Content Management', href: '/dashboard/admin', icon: CogIcon },
   ];
 
   const isActive = (href: string) => pathname === href;

@@ -65,12 +65,14 @@ export const Header: React.FC = () => {
                   <LogIn className="w-4 h-4 mr-2" />
                   Login
                 </Link>
+                {/* Sign Up button hidden
                 <Link
                   href="/signup"
                   className="inline-flex items-center px-4 py-2 border border-gray-500 text-sm font-medium rounded-md text-gray-300 bg-transparent hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                 >
                   Sign Up
                 </Link>
+                */}
               </div>
             )}
           </div>

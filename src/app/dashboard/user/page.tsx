@@ -387,7 +387,7 @@ export default function UserDashboardPage() {
               <div className="p-6">
                 <div className="grid grid-cols-1 gap-4">
                   <Link
-                    href="/game"
+                    href="/detective-simulation"
                     className="flex items-center p-4 border border-gray-600 rounded-lg hover:bg-gray-700 transition-colors"
                   >
                     <GamepadIcon className="w-8 h-8 text-blue-500 mr-4" />

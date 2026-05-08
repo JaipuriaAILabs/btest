@@ -306,7 +306,7 @@ export default function Home() {
             <div className="max-w-6xl mx-auto">
               {/* Header Section */}
               <div className="text-center mb-12">
-                <Image src="/img.png" alt="AIMA Logo" width={200} height={200} className="mx-auto mb-6" priority/>
+                <Image src="/img.png" alt="Parasmani Logo" width={200} height={200} className="mx-auto mb-6" priority/>
                 
                 {/* <div className="mb-6">
                   <h1 className="text-2xl sm:text-3xl font-bold mb-2">
