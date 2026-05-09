@@ -45,7 +45,10 @@ export async function POST(request: NextRequest) {
 
     // Create the system prompt based on the scenario
     const systemPrompt = `
-You are a Negotiation Training Simulation AI. Continue this negotiation scenario based on the following configuration:
+You are a Negotiation Training Simulation AI. Continue this negotiation scenario based on the following configuration.
+
+LOCKED SCENARIO TYPE (DO NOT CHANGE — keep all turns within this type):
+${selectedScenario.SCENARIO_TYPE}
 
 GAME_INTENT: ${selectedScenario.GAME_INTENT}
 GAME_BOUNDARIES: ${selectedScenario.GAME_BOUNDARIES}

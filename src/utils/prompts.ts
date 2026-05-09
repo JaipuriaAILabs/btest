@@ -1114,12 +1114,14 @@ At the end of 6 rounds, auto-generate a performance report with:
 
 export const NEGOTIATION_SIMULATION_PROMPTS = [
   {
-    GAME_INTENT: "Teach players foundational negotiation skills through realistic, role-based simulations. Players must communicate persuasively, defend their interests, and achieve win-win outcomes.",
-    
+    SCENARIO_TYPE: "Salary / job-offer compensation negotiation between a job candidate (or newly-hired employee) and an HR representative or hiring manager. The negotiation MUST be about base salary, CTC, or a written job offer — NOT about freelance fees, project scope, contract pricing, vendor rates, or project timelines.",
+
+    GAME_INTENT: "Teach players foundational salary-negotiation skills through realistic, role-based simulations where a candidate negotiates a job offer with HR. Players must communicate persuasively, defend their compensation expectations with data, and achieve win-win outcomes.",
+
     GAME_BOUNDARIES: `
 - Dialogue-based simulation limited to 5 exchanges.
 - Only verbal negotiation, no legal or violent escalation.
-- Player is always in a decision-making role (employee, lead, manager, etc.)
+- Player is always the candidate / employee negotiating their salary or job offer with HR or a hiring manager.
 - All decisions influence score based on empathy, assertiveness, and outcome.
 `,
 
@@ -1173,12 +1175,14 @@ Facilitators should observe whether the player maintains professionalism under p
 
   // Scenario 2 – Tech Project Timeline Negotiation
   {
-    GAME_INTENT: "Help players manage stakeholder expectations and push back on unrealistic deadlines while maintaining project confidence.",
+    SCENARIO_TYPE: "Internal project-delivery timeline negotiation between a Tech Lead / Engineering Lead and a Product Manager (or business stakeholder) about an unrealistic deadline. The negotiation MUST be about delivery dates, scope-vs-time trade-offs, or release timing — NOT about salary, vendor pricing, budgets, or product recalls.",
+
+    GAME_INTENT: "Help players manage stakeholder expectations and push back on unrealistic project deadlines while maintaining project confidence, as a tech lead negotiating with a product manager.",
 
     GAME_BOUNDARIES: `
 - Set in a corporate tech team.
 - No escalation to upper management unless player fails.
-- The player is a tech lead negotiating with a product manager.
+- The player is a tech lead negotiating a project delivery timeline with a product manager.
 `,
 
     SCENARIO_GENERATION: `
@@ -1227,11 +1231,13 @@ Review player’s ability to de-escalate while defending technical feasibility. 
 
   // Scenario 3 – Vendor Discount Conflict
   {
-    GAME_INTENT: "Teach procurement negotiation focused on value, not just cost-cutting.",
+    SCENARIO_TYPE: "Procurement / vendor discount negotiation between a procurement executive (buyer) and an external long-term vendor / supplier about price, discount %, or supply terms. The negotiation MUST be about vendor pricing or supply terms — NOT about salary, internal project timelines, internal budgets, or product recalls.",
+
+    GAME_INTENT: "Teach procurement negotiation focused on value-based vendor discount discussions, not just cost-cutting.",
 
     GAME_BOUNDARIES: `
-- Player is a procurement executive.
-- Vendor is long-term partner.
+- Player is a procurement executive negotiating with an external vendor.
+- Vendor is a long-term partner / supplier.
 - Game rewards sustainable win-win pricing, not bullying.
 `,
 
@@ -1276,10 +1282,12 @@ Track how player avoids transactional mindset. Did they build trust or issue thr
 
   // Scenario 4 – Cross-Functional Team Negotiation
   {
-    GAME_INTENT: "Simulate internal negotiation across departments with competing priorities.",
+    SCENARIO_TYPE: "Internal cross-functional budget / resource negotiation where a Marketing Head (player) negotiates with Finance and Operations leaders over a campaign or initiative budget and feasibility. The negotiation MUST be an internal multi-department resource/budget alignment — NOT salary, external vendor pricing, project delivery timelines, or product recalls.",
+
+    GAME_INTENT: "Simulate internal cross-functional negotiation between marketing, finance, and operations with competing priorities over a budget or campaign plan.",
 
     GAME_BOUNDARIES: `
-- Player is a marketing head negotiating with finance and operations.
+- Player is a marketing head negotiating internally with finance and operations leaders.
 - Scenario rewards collaboration over control.
 `,
 
@@ -1325,7 +1333,9 @@ Use this simulation to evaluate how well the player practices stakeholder manage
 
   // Scenario 5 – Crisis Negotiation in Product Recall
   {
-    GAME_INTENT: "Test player’s ability to negotiate during a high-pressure crisis without sacrificing brand integrity.",
+    SCENARIO_TYPE: "Crisis-management negotiation around a potentially faulty product recall, where a Brand Director (player) negotiates disclosure, timing, and response with internal Legal, Logistics/Operations, and Media/PR. The negotiation MUST be about a product-recall / contamination crisis response — NOT salary, vendor pricing, project delivery timelines, or generic budget alignment.",
+
+    GAME_INTENT: "Test the player's ability to negotiate during a high-pressure product-recall crisis without sacrificing brand integrity.",
 
     GAME_BOUNDARIES: `
 - Player is a brand director handling a faulty product recall.
