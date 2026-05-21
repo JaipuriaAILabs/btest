@@ -189,6 +189,9 @@ export default function UserDashboardPage() {
       case 'powercrisis':
         name = 'Power Crisis';
         break;
+      case 'design-thinking':
+        name = 'Design Thinking';
+        break;
       default:
         name = gameType;
     }

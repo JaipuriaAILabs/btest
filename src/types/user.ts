@@ -36,7 +36,7 @@ export interface Organization {
 export interface GameSession {
   id: string;
   userId: string;
-  gameType: 'quick' | 'simulation' | 'hospital' | 'fake-news' | 'chainfail' | 'forensic-audit' | 'food-safety' | 'negotiation' | 'financial-negotiation' | 'powercrisis' | 'scenario-planning';
+  gameType: 'quick' | 'simulation' | 'hospital' | 'fake-news' | 'chainfail' | 'forensic-audit' | 'food-safety' | 'negotiation' | 'financial-negotiation' | 'powercrisis' | 'scenario-planning' | 'design-thinking';
   startedAt: string;
   endedAt?: string;
   completedAt?: string;

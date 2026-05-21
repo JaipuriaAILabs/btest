@@ -16,7 +16,8 @@ const getGameTypeLabel = (gameType: string): string => {
     'negotiation': 'Negotiation',
     'financial-negotiation': 'Financial Forensics',
     'powercrisis': 'Power Crisis Simulation',
-    'scenario-planning': 'Scenario Planning'
+    'scenario-planning': 'Scenario Planning',
+    'design-thinking': 'Design Thinking Simulation'
   };
   return labels[gameType] || gameType;
 };

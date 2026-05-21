@@ -64,7 +64,8 @@ export default function GameHistoryPage() {
       'food-safety': 'Critical Thinking Simulation',
       'negotiation': 'Negotiation',
       'financial-negotiation': 'Financial Forensics',
-      'powercrisis': 'Power Crisis Simulation'
+      'powercrisis': 'Power Crisis Simulation',
+      'design-thinking': 'Design Thinking Simulation'
     };
     
     let label = labels[gameType] || gameType;

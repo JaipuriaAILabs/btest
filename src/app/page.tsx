@@ -114,6 +114,12 @@ export default function Home() {
     }, 'Scenario Planning');
   };
 
+  const startDesignThinkingSimulation = () => {
+    checkAuthAndProceed(() => {
+      router.push(`/design-thinking-simulation`);
+    }, 'Design Thinking');
+  };
+
   // Sub-games data for Scenario Planning
   const scenarioPlanningSubGames = [
     "Political Navigator",
@@ -283,6 +289,54 @@ export default function Home() {
                       Scenario Planning
                     </div>
                   </ShimmerButton>
+
+                  <ShimmerButton
+                    onClick={startDesignThinkingSimulation}
+                    className="w-full p-4 text-white text-sm font-medium"
+                    shimmerColor="rgba(255, 255, 255, 0.8)"
+                    shimmerSize="0.1em"
+                    shimmerDuration="2s"
+                    borderRadius="0.5rem"
+                    background="rgb(217, 119, 87)"
+                  >
+                    <div className="text-center">
+                      Design Thinking
+                    </div>
+                  </ShimmerButton>
+
+                  <ShimmerButton
+                    onClick={() => setHoveredCard(hoveredCard === 'rehearsalSidebar' ? null : 'rehearsalSidebar')}
+                    className="w-full p-4 text-white text-sm font-medium"
+                    shimmerColor="rgba(255, 255, 255, 0.8)"
+                    shimmerSize="0.1em"
+                    shimmerDuration="2s"
+                    borderRadius="0.5rem"
+                    background="rgb(13, 148, 136)"
+                  >
+                    <div className="text-center">
+                      RehearsalAI
+                    </div>
+                  </ShimmerButton>
+                  {hoveredCard === 'rehearsalSidebar' && (
+                    <div className={`rounded-lg p-3 ${theme === 'dark' ? 'bg-gray-700' : 'bg-gray-100'} border border-teal-500 space-y-2`}>
+                      <a
+                        href="https://crisis2.tryrehearsal.ai/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-full text-center text-xs text-white bg-teal-600 hover:bg-teal-500 rounded px-3 py-2 transition"
+                      >
+                        Crisis Simulation
+                      </a>
+                      <a
+                        href="https://b2b.tryrehearsal.ai/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-full text-center text-xs text-white bg-teal-700 hover:bg-teal-600 rounded px-3 py-2 transition"
+                      >
+                        B2B Platform
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
               
@@ -468,7 +522,7 @@ export default function Home() {
                 </div>
 
                 {/* Second Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-6">
                   {/* Financial Forensic card */}
                   <div 
                     className={`rounded-lg border border-[rgb(245,158,11)] ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} cursor-pointer hover:shadow-lg transition overflow-hidden`} 
@@ -627,6 +681,69 @@ export default function Home() {
                             </li>
                           ))}
                         </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Third Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+                  {/* Design Thinking card */}
+                  <div
+                    className={`relative rounded-lg border border-[rgb(217,119,87)] ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} cursor-pointer hover:shadow-lg transition-all duration-300 overflow-hidden`}
+                    onClick={startDesignThinkingSimulation}
+                  >
+                    <div className="relative h-40 w-full bg-gradient-to-br from-orange-800 to-orange-500 flex items-center justify-center">
+                      <div className="text-center">
+                        <div className="text-4xl mb-2">💡</div>
+                        <span className="text-white text-lg font-bold tracking-wide">Design Thinking</span>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <h3 className="text-sm font-bold mb-2">Design Thinking</h3>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>18 modes · 6 stages</p>
+                    </div>
+                  </div>
+
+                  {/* RehearsalAI card */}
+                  <div
+                    className={`relative rounded-lg border border-[rgb(13,148,136)] ${theme === 'dark' ? 'bg-gray-800' : 'bg-white'} cursor-pointer hover:shadow-lg transition-all duration-300 overflow-hidden`}
+                    onMouseEnter={() => setHoveredCard('rehearsal')}
+                    onMouseLeave={() => setHoveredCard(null)}
+                  >
+                    <div className="relative h-40 w-full bg-gradient-to-br from-teal-900 to-teal-600 flex items-center justify-center">
+                      <div className="text-center">
+                        <div className="text-4xl mb-2">🎭</div>
+                        <span className="text-white text-lg font-bold tracking-wide">RehearsalAI</span>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <h3 className="text-sm font-bold mb-2">RehearsalAI</h3>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>2 modes</p>
+                    </div>
+
+                    {/* Hover overlay with 2 redirect links */}
+                    {hoveredCard === 'rehearsal' && (
+                      <div className={`absolute inset-0 rounded-lg p-4 ${theme === 'dark' ? 'bg-gray-900/95' : 'bg-white/95'} border border-teal-400 z-10 backdrop-blur-sm flex flex-col justify-center`}>
+                        <div className="text-sm font-semibold mb-3 text-teal-500">2 RehearsalAI Modes:</div>
+                        <a
+                          href="https://crisis2.tryrehearsal.ai/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="flex items-center mb-2 text-xs px-3 py-2 rounded bg-teal-600 hover:bg-teal-500 text-white transition"
+                        >
+                          <span className="mr-2">🚨</span> Crisis Simulation
+                        </a>
+                        <a
+                          href="https://b2b.tryrehearsal.ai/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="flex items-center text-xs px-3 py-2 rounded bg-teal-700 hover:bg-teal-600 text-white transition"
+                        >
+                          <span className="mr-2">🤝</span> B2B Platform
+                        </a>
                       </div>
                     )}
                   </div>

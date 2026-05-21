@@ -474,6 +474,11 @@ export function generateOrganizationReportExcel(
         param2: 'Force Identification',
         param3: 'Future Scenario Development',
       },
+      'DESIGN_THINKING_SIMULATION': {
+        param1: 'Empathy Depth',
+        param2: 'Insight Quality',
+        param3: 'Problem Framing',
+      },
     };
 
     // Map database gameType values to expected simulation names
@@ -490,6 +495,7 @@ export function generateOrganizationReportExcel(
       'financial-negotiation': 'FINANCIAL_NEGOTIATION_SIMULATION',
       'powercrisis': 'POWERPLANT_CRISIS_SIMULATION',
       'scenario-planning': 'SCENARIO_PLANNING_SIMULATION',
+      'design-thinking': 'DESIGN_THINKING_SIMULATION',
       // Legacy mappings for backward compatibility
       'detective': 'DETECTIVE_SIMULATION',
       'posh': 'POSH_SIMULATION',
