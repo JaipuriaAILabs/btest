@@ -1,6 +1,14 @@
 import OpenAI from "openai";
 
-const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// Lazily create the client so a missing OPENAI_API_KEY fails at request time,
+// not while `next build` collects page data.
+let _client: OpenAI | null = null;
+function getClient(): OpenAI {
+  if (!_client) {
+    _client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  }
+  return _client;
+}
 
 const PRIMARY_MODEL = "gpt-4.1";
 
@@ -66,7 +74,7 @@ async function callModel(
   maxTokens: number,
   timeout: number
 ): Promise<string> {
-  const response = await client.chat.completions.create(
+  const response = await getClient().chat.completions.create(
     {
       model,
       messages,

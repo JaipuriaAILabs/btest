@@ -11,6 +11,9 @@ import GameHeader from '@/components/ui/GameHeader';
 import { useGameSession, handleGameEnd } from '@/lib/gameSession';
 import { useAuth } from '@/contexts/AuthContext';
 import { calculateSimulationScore, formatFinalScores } from '@/utils/scoring';
+import { SIMULATION_ROUNDS } from '@/config/simulationRounds';
+
+const TOTAL_TURNS = SIMULATION_ROUNDS.negotiation;
 
 // Define props for the component
 interface NegotiationSimulationClientProps {
@@ -148,8 +151,11 @@ const NegotiationSimulationClient: React.FC<NegotiationSimulationClientProps> = 
     setOptions([]);
     setSelectedOption('');
 
-    // Parse turn number from content
-    const turnMatch = content.match(/Turn (\d+)\/5|Round (\d+)\/5/);
+    // Parse turn number from content.
+    // The denominator is matched loosely on purpose: the turn count is configured in
+    // src/config/simulationRounds.ts, so this must not break if the AI echoes a
+    // different total than the client expects.
+    const turnMatch = content.match(/Turn (\d+)\s*\/\s*\d+|Round (\d+)\s*\/\s*\d+/);
     if (turnMatch) {
       const turn = parseInt(turnMatch[1] || turnMatch[2]);
       if (turn) {
@@ -342,7 +348,7 @@ const NegotiationSimulationClient: React.FC<NegotiationSimulationClientProps> = 
                         data.response.includes('Final Score:') ||
                         data.response.includes('NEGOTIATION COMPLETE') ||
                         data.response.includes('Final Assessment:') ||
-                        currentTurn >= 5;
+                        currentTurn >= TOTAL_TURNS;
 
         if (isFinal) {
           setIsCompleted(true);
@@ -583,8 +589,7 @@ const NegotiationSimulationClient: React.FC<NegotiationSimulationClientProps> = 
     }
     
     // Fallback scoring logic if no content is found
-    const maxTurns = 5;
-    const completionBonus = (currentTurn / maxTurns) * 60; // Up to 60% for completion
+    const completionBonus = (currentTurn / TOTAL_TURNS) * 60; // Up to 60% for completion
     return Math.min(100, Math.max(0, Math.round(completionBonus)));
   };
 
@@ -623,7 +628,7 @@ const NegotiationSimulationClient: React.FC<NegotiationSimulationClientProps> = 
               </div>
             )}
             <div className={`px-4 py-2 rounded-full text-sm ${theme === 'dark' ? 'bg-gray-700 text-gray-300' : 'bg-gray-200 text-gray-700'}`}>
-              Turn: {Math.min(currentTurn, 5)}/5
+              Turn: {Math.min(currentTurn, TOTAL_TURNS)}/{TOTAL_TURNS}
             </div>
             {negotiationProgress && (
               <div className={`px-4 py-2 rounded-full text-sm ${theme === 'dark' ? 'bg-yellow-900 text-yellow-200' : 'bg-yellow-100 text-yellow-800'}`}>

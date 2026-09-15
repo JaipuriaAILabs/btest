@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { HOSPITAL_CRISIS_SIMULATION_PROMPT } from '@/utils/prompts';
 import { calculateSimulationScore, formatFinalScores } from '@/utils/scoring';
 import { runAI } from '@/utils/aiClient';
+import { SIMULATION_ROUNDS, roundOverrideInstruction, withRoundCount } from '@/config/simulationRounds';
 
 export const maxDuration = 60;
+
+const TOTAL_ROUNDS = SIMULATION_ROUNDS.hospital;
 
 export async function POST(request: NextRequest) {
   console.log('Processing hospital simulation interaction');
@@ -25,15 +28,15 @@ export async function POST(request: NextRequest) {
 
     const userInput = lastUserMessage.content;
 
-    // Check if we're at round 5 and need to auto-complete
-    let isRound5Complete = false;
-    if (currentRound >= 5 || userInput.toLowerCase().includes('exit')) {
-      isRound5Complete = true;
+    // Check if we're at the final round and need to auto-complete
+    let isFinalRound = false;
+    if (currentRound >= TOTAL_ROUNDS || userInput.toLowerCase().includes('exit')) {
+      isFinalRound = true;
     }
 
     // Create the user message based on input
     let userMessage = "";
-    if (isRound5Complete) {
+    if (isFinalRound) {
       userMessage = `exit and provide a comprehensive performance evaluation that includes:
 
 **Final Scores:**
@@ -42,7 +45,7 @@ Resource Management: [score]/10
 Decision Clarity: [score]/10
 Overall Outcome: [summary outcome]
 
-Provide detailed feedback on the user's performance across all 5 rounds.`;
+Provide detailed feedback on the user's performance across all ${TOTAL_ROUNDS} rounds.`;
     } else {
       userMessage = userInput;
     }
@@ -53,7 +56,7 @@ Provide detailed feedback on the user's performance across all 5 rounds.`;
         [
           {
             role: 'system',
-            content: HOSPITAL_CRISIS_SIMULATION_PROMPT,
+            content: withRoundCount(HOSPITAL_CRISIS_SIMULATION_PROMPT, TOTAL_ROUNDS),
           },
           {
             role: 'system',
@@ -62,6 +65,10 @@ Provide detailed feedback on the user's performance across all 5 rounds.`;
           {
             role: 'system',
             content: "PROGRESS REQUIREMENT: Each time a user submits a decision, increment the round number and present an entirely new scenario using the simple text format specified in your instructions."
+          },
+          {
+            role: 'system',
+            content: roundOverrideInstruction(TOTAL_ROUNDS, 'round')
           },
           ...messages.map((msg: any) => ({
             role: msg.role,
@@ -82,10 +89,10 @@ Provide detailed feedback on the user's performance across all 5 rounds.`;
         }, { status: 500 });
       }
 
-      // If it's round 5 (final round), calculate the 3-parameter scores
+      // If it's the final round, calculate the 3-parameter scores
       let scoreData = null;
       let formattedScores = null;
-      if (isRound5Complete) {
+      if (isFinalRound) {
         // Calculate scores using centralized scoring system
         const calculatedScores = calculateSimulationScore(
           'HOSPITAL_CRISIS_SIMULATION',
@@ -116,7 +123,7 @@ Provide detailed feedback on the user's performance across all 5 rounds.`;
       // Return the response in the format the client expects
       return NextResponse.json({
         response: responseText,
-        isComplete: isRound5Complete,
+        isComplete: isFinalRound,
         score: scoreData,
         formattedScores: formattedScores
       });

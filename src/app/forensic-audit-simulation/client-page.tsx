@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation';
 import GameHeader from '@/components/ui/GameHeader';
 
 import { useGameSession, handleGameEnd } from '@/lib/gameSession';
+import { SIMULATION_ROUNDS } from '@/config/simulationRounds';
 
-
+const TOTAL_ROUNDS = SIMULATION_ROUNDS['forensic-audit'];
 
 interface ForensicAuditState {
   caseTitle: string;
@@ -36,7 +37,7 @@ export default function ForensicAuditSimulationClientPage() {
     keyAnomalies: [],
     interactions: [],
     currentRound: 0,
-    maxRounds: 5,
+    maxRounds: TOTAL_ROUNDS,
     gameStarted: false,
     gameEnded: false,
   });
@@ -217,7 +218,7 @@ export default function ForensicAuditSimulationClientPage() {
       keyAnomalies: [],
       interactions: [],
       currentRound: 0,
-      maxRounds: 5,
+      maxRounds: TOTAL_ROUNDS,
       gameStarted: false,
       gameEnded: false,
     });

@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { FINANCIAL_NAGOTIATION_SIMULATION_PROMPTS } from '@/utils/prompts';
 import { calculateSimulationScore, formatFinalScores } from '@/utils/scoring';
 import { runAI } from '@/utils/aiClient';
+import { SIMULATION_ROUNDS, roundOverrideInstruction, withRoundCount } from '@/config/simulationRounds';
 
 export const maxDuration = 60;
+
+const TOTAL_TURNS = SIMULATION_ROUNDS['financial-negotiation'];
 
 export async function POST(request: NextRequest) {
   console.log('Processing Financial Investigation simulation interaction');
@@ -37,9 +40,9 @@ export async function POST(request: NextRequest) {
 
     const userInput = lastUserMessage.content;
 
-    // Check if we're at turn 5 and need to auto-complete
+    // Check if we're at the final turn and need to auto-complete
     let isFinalTurn = false;
-    if (currentTurn >= 5 || userInput.toLowerCase().includes('exit')) {
+    if (currentTurn >= TOTAL_TURNS || userInput.toLowerCase().includes('exit')) {
       isFinalTurn = true;
     }
 
@@ -52,7 +55,9 @@ GAME_BOUNDARIES: ${selectedScenario.GAME_BOUNDARIES}
 SCENARIO_GENERATION: ${selectedScenario.SCENARIO_GENERATION}
 GAME_MECHANICS: ${selectedScenario.GAME_MECHANICS}
 
-Current turn: ${currentTurn}/5
+${roundOverrideInstruction(TOTAL_TURNS, 'turn')}
+
+Current turn: ${currentTurn}/${TOTAL_TURNS}
 
 ${isFinalTurn ? `
 This is the final turn. Provide a comprehensive performance evaluation that includes:
@@ -94,7 +99,7 @@ ${messages.map(msg => `${msg.role}: ${msg.content}`).join('\n')}
         [
           {
             role: 'system',
-            content: systemPrompt,
+            content: withRoundCount(systemPrompt, TOTAL_TURNS),
           },
           {
             role: 'user',
@@ -166,7 +171,7 @@ async function handleHintRequest(selectedScenario: any, messages: any[], current
   const hintPrompt = `
 Based on this financial investigation scenario and the current conversation state, provide a helpful hint.
 
-Current turn: ${currentTurn}/5
+Current turn: ${currentTurn}/${TOTAL_TURNS}
 Conversation so far:
 ${messages.map((msg: any) => `${msg.role}: ${msg.content}`).join('\n')}
 
@@ -178,7 +183,7 @@ Provide a concise, actionable hint that helps the user improve their investigati
       [
         {
           role: 'system',
-          content: hintPrompt,
+          content: withRoundCount(hintPrompt, TOTAL_TURNS),
         },
         {
           role: 'user',

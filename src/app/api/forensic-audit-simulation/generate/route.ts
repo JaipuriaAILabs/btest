@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { FORENSIC_AUDIT_SIMULATION_PROMPT } from '@/utils/prompts';
 import { runAI } from '@/utils/aiClient';
+import { SIMULATION_ROUNDS, withRoundCount } from '@/config/simulationRounds';
 
 export const maxDuration = 60;
+
+const AUDIT_PROMPT = withRoundCount(FORENSIC_AUDIT_SIMULATION_PROMPT, SIMULATION_ROUNDS['forensic-audit']);
 
 export async function POST(request: NextRequest) {
   try {
@@ -18,7 +21,7 @@ export async function POST(request: NextRequest) {
       [
         {
           role: "system",
-          content: FORENSIC_AUDIT_SIMULATION_PROMPT
+          content: AUDIT_PROMPT
         },
         {
           role: "user", 
