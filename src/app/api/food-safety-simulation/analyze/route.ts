@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CRITICAL_THINKING_SIMULATION_PROMPT } from '@/utils/prompts';
 import { runAI } from '@/utils/aiClient';
+import { SIMULATION_ROUNDS, roundOverrideInstruction, withRoundCount } from '@/config/simulationRounds';
 
 export const maxDuration = 60; // Maximum allowed duration for Vercel hobby plan
+
+const TOTAL_ROUNDS = SIMULATION_ROUNDS['critical-thinking'];
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,28 +13,29 @@ export async function POST(request: NextRequest) {
     
     // Determine system prompt based on scenario
     let systemPrompt = '';
-    let maxRounds = 5; // default for all scenarios (5 total rounds: 1-5)
     let userRole = 'CEO';
-    
+
     if (scenario === 'stranded_asset') {
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 2: The Stranded Asset Conundrum. You are the Head of the NTPC RE Investment Board, and the user is the Executive Director of Planning & Strategy.`;
-      maxRounds = 5; // 5 total rounds (1-5)
       userRole = 'ED (Planning & Strategy)';
     } else if (scenario === 'reliability_paradox') {
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 3: Reliability Paradox. You are the Executive Director (Commercial & Regulatory) from NTPC Corporate Centre, and the user is the Executive Director of Operations, NTPC Vindyachal STPS.`;
-      maxRounds = 5; // 5 total rounds (1-5)
       userRole = 'ED (Operations)';
     } else if (scenario === 'compliance_crucible') {
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 4: The Compliance Crucible. You are the Head of the CERC Audit Team, and the user is the Executive Director of Commercial Operations, NTPC Corporate Centre.`;
-      maxRounds = 5; // 5 total rounds (1-5)
       userRole = 'ED (Commercial Operations)';
     } else {
       // Default to Maggi Crisis
       systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
-      maxRounds = 5; // 5 total rounds (1-5)
       userRole = 'CEO';
     }
-    
+
+    // Every scenario runs the same configured number of rounds. The prompt templates
+    // themselves disagree (Maggi says 5 exchanges, the three NTPC scenarios say 6), so
+    // the override below is what the model actually follows.
+    const maxRounds = TOTAL_ROUNDS;
+    systemPrompt = `${withRoundCount(systemPrompt, TOTAL_ROUNDS)}\n\n${roundOverrideInstruction(TOTAL_ROUNDS, 'round')}`;
+
     if (action === 'get_hint') {
       const hintContent = await runAI(
         [

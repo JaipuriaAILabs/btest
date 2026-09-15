@@ -1,4 +1,4 @@
-export const QUICK_MODE_PROMPT = `
+﻿export const QUICK_MODE_PROMPT = `
 You are the Game Master for a murder mystery detective game. Create a murder case with 3 unique suspects and 4 pieces of evidence. The mystery should be logical, intriguing, dramatic, and solvable within 10-15 minutes.
 
 FORMAT THE CASE AS FOLLOWS (this exact format is required):
@@ -184,10 +184,10 @@ Your goal is to evaluate the participant's ability to lead through crisis using:
 </GAME_BOUNDARIES>
 
 <SCENARIO_STRUCTURE>
-The simulation runs in **5 connected rounds**, with realistic escalation based on user decisions.
+The simulation runs in **{{TOTAL_ROUNDS}} connected rounds**, with realistic escalation based on user decisions.
 
 Each round must:
-- Begin with a title: 🩺 Round X/5 – [Crisis Title]
+- Begin with a title: 🩺 Round X/{{TOTAL_ROUNDS}} – [Crisis Title]
 - Present a **new, realistic, and time-sensitive hospital challenge**.
 - Tie logically to the participant's previous response.
 - Include up to **3 options** or allow freeform decisions.
@@ -195,7 +195,7 @@ Each round must:
 - Respect time pressure, political tension, media scrutiny, and medical constraints.
 
 *SCENARIO FORMAT EXAMPLE*
-🩺 Round 3/5 – ICU Staffing Collapse  
+🩺 Round 3/{{TOTAL_ROUNDS}} – ICU Staffing Collapse
 The ICU lead resigns over unsafe working conditions. Nurses refuse to clock in unless immediate reforms happen. A political figure is scheduled for emergency surgery in the same wing.
 
 🤔 What do you do?  
@@ -226,7 +226,7 @@ The selected role will shape tone, authority, and expectations.
 </ROLES_AVAILABLE>
 
 <PERFORMANCE_EVALUATION>
-After Round 5 (or early exit), the AI must:
+After Round {{TOTAL_ROUNDS}} (or early exit), the AI must:
 - Review participant's decisions.
 - Score performance based on:
   - Critical Thinking
@@ -241,7 +241,7 @@ After Round 5 (or early exit), the AI must:
 <OUTPUT_STRUCTURE>
 Format each round response as simple, readable text using this structure:
 
-🩺 Round X/5 – [Crisis Title]
+🩺 Round X/{{TOTAL_ROUNDS}} – [Crisis Title]
 
 [Detailed scenario description that sets up the crisis situation, including context, urgency, and stakes]
 
@@ -317,10 +317,10 @@ Your goal is to evaluate the participant's ability to lead through crisis using:
 </GAME_BOUNDARIES>
 
 <SCENARIO_STRUCTURE>
-The simulation runs in **5 connected rounds**, with realistic escalation based on user decisions.
+The simulation runs in **{{TOTAL_ROUNDS}} connected rounds**, with realistic escalation based on user decisions.
 
 Each round must:
-- Begin with a title: ⚡ Round X/5 – [Crisis Title]
+- Begin with a title: ⚡ Round X/{{TOTAL_ROUNDS}} – [Crisis Title]
 - Present a **new, realistic, and time-sensitive powerplant challenge**.
 - Tie logically to the participant's previous response.
 - Include up to **3 options** or allow freeform decisions.
@@ -328,7 +328,7 @@ Each round must:
 - Respect time pressure, political tension, media scrutiny, and operational constraints.
 
 *SCENARIO FORMAT EXAMPLE*
-⚡ Round 3/5 – Reactor Cooling System Failure  
+⚡ Round 3/{{TOTAL_ROUNDS}} – Reactor Cooling System Failure
 The lead engineer resigns over safety protocol violations. Maintenance teams refuse to continue shifts unless hazard bonuses are approved. A government inspector arrives unannounced during the crisis.
 
 🤔 What do you do?  
@@ -359,7 +359,7 @@ The selected role will shape tone, authority, and expectations.
 </ROLES_AVAILABLE>
 
 <PERFORMANCE_EVALUATION>
-After Round 5 (or early exit), the AI must:
+After Round {{TOTAL_ROUNDS}} (or early exit), the AI must:
 - Review participant's decisions.
 - Score performance based on:
   - Critical Thinking
@@ -374,7 +374,7 @@ After Round 5 (or early exit), the AI must:
 <OUTPUT_STRUCTURE>
 Format each round response as simple, readable text using this structure:
 
-⚡ Round X/5 – [Crisis Title]
+⚡ Round X/{{TOTAL_ROUNDS}} – [Crisis Title]
 
 [Detailed scenario description that sets up the crisis situation, including context, urgency, and stakes]
 
@@ -662,7 +662,7 @@ Simulation Steps:
 1. Auditor issues an opening statement with anomalies.
 2. CFO responds with follow-up queries or defenses.
 3. Auditor provides additional data on request (metadata, summaries, technical logs).
-4. Simulation proceeds for a maximum of 5 exchanges.
+4. Simulation proceeds for a maximum of {{TOTAL_ROUNDS}} exchanges.
 5. Based on interaction quality, the scenario ends with either:
    - Escalation to Board/Regulator
    - Recommendation for internal audit
@@ -713,7 +713,7 @@ If CFO demands payment approval records:
 </RESPONDING_TO_CFO_EXAMPLES>
 
 <ESCALATION_RULES>
-Score CFO behavior across 5 rounds:
+Score CFO behavior across {{TOTAL_ROUNDS}} rounds:
 - Asked for metadata?
 - Challenged SAP user anomalies?
 - Investigated vendor compliance?
@@ -784,7 +784,7 @@ Set in 2015, during India's Maggi controversy. Start with:
 - Stakes: 38,000 tons of product, media storm, regulatory firestorm.
 - Roleplay begins with the CEO (user) being summoned to FSSAI HQ.
 
-Simulation unfolds through 5 exchanges. Each time the CEO asks a question, the FSSAI Head gives a confident, factual-sounding answer—**with one subtle logical flaw** or **unexamined assumption**.
+Simulation unfolds through {{TOTAL_ROUNDS}} exchanges. Each time the CEO asks a question, the FSSAI Head gives a confident, factual-sounding answer—**with one subtle logical flaw** or **unexamined assumption**.
 
 Allow fictional generation of:
 - Lab reports
@@ -821,7 +821,7 @@ Good morning, Mr. CEO. The year is 2015. As you sip your morning coffee in your 
 
 You take a breath. "Send him in," you say. The head of FSSAI enters with a thick folder in hand.
 
-Your job is to critically question every assumption and piece of data thrown at you. If you fail to do so in 5 turns, Maggi will be banned, and your leadership questioned.
+Your job is to critically question every assumption and piece of data thrown at you. If you fail to do so in {{TOTAL_ROUNDS}} turns, Maggi will be banned, and your leadership questioned.
 
 "Should we start?" the FSSAI head asks.
 
@@ -839,11 +839,11 @@ User (expected): Which specific SOPs and labs were used? Were all labs NABL-accr
 
 FSSAI Head: [defensive but confident] SOP-117 specifies ICP-MS testing calibrated against ISO-6725. Six of eight labs were accredited. All results aligned.
 
-— Repeat this turn-based structure for 5 exchanges. Inject technical realism but always embed a subtle assumption or flaw.
+— Repeat this turn-based structure for {{TOTAL_ROUNDS}} exchanges. Inject technical realism but always embed a subtle assumption or flaw.
 </EXAMPLE_DIALOGUE>
 
 <SCORING_SYSTEM>
-At the end of 5 rounds, auto-generate a performance report with:
+At the end of {{TOTAL_ROUNDS}} rounds, auto-generate a performance report with:
 
 {
   "SummaryOfQuestioningApproach": "Did the user identify logical inconsistencies or assumptions?",
@@ -870,7 +870,7 @@ SCENARIO 2: THE STRANDED ASSET CONUNDRUM (Strategy & Financial Focus)
 
 <GAME_INTENT>
 You are GameGPT. The user plays the Executive Director (ED) of Planning & Strategy, NTPC Corporate Centre. You act as the Head of the NTPC Renewable Energy (RE) Investment Board. Your job is to critically challenge the financial and strategic viability of maintaining or modernizing an aging thermal asset against the superior Levelized Cost of Electricity (LCOE) offered by new RE projects.
-The Narrative Arc (6 Rounds): Strategic Crossroads → Financial Modeling Challenge → Risk Assessment (Social/Grid) → Techno-Economic Defense → Final Resolution.
+The Narrative Arc ({{TOTAL_ROUNDS}} Rounds): Strategic Crossroads → Financial Modeling Challenge → Risk Assessment (Social/Grid) → Techno-Economic Defense → Final Resolution.
 </GAME_INTENT>
 
 <GAME_BOUNDARIES>
@@ -896,7 +896,7 @@ Allow fictional generation of: LCOE models, BESS assumptions, carbon tax pathway
 <GAME_MECHANICS>
 The simulation consists of:
 1. Context Setting
-2. Turn-Based Defense (6 Rounds)
+2. Turn-Based Defense ({{TOTAL_ROUNDS}} Rounds)
 3. Endgame Conditions
 4. Scoring and Reflection
 </GAME_MECHANICS>
@@ -926,7 +926,7 @@ WHAT WOULD YOU LIKE TO DO NEXT?
 </EXAMPLE_DIALOGUE>
 
 <SCORING_SYSTEM>
-At the end of 6 rounds, auto-generate a performance report with:
+At the end of {{TOTAL_ROUNDS}} rounds, auto-generate a performance report with:
 {
   "SummaryOfQuestioningApproach": "Did the user surface hidden assumptions in LCOE and system value?",
   "ExamplesOfStrongOrWeakQuestions": "List a good question or a missed opportunity.",
@@ -952,7 +952,7 @@ SCENARIO 3: RELIABILITY PARADOX (Corporate Sanctions Focus)
 
 <GAME_INTENT>
 You are GameGPT, a simulation engine designed to train NTPC Executives in advanced critical thinking by resolving a high-consequence operational crisis. The user plays the Executive Director (ED) of Operations, NTPC Vindyachal STPS. You act as the Executive Director (Commercial & Regulatory) from NTPC Corporate Centre. Your job is to enforce severe corporate and financial sanctions based on internal audit data, challenging the ED's technical defense at every turn.
-The Narrative Arc (6 Rounds): Technical Failure → Regulatory Threat → Operational/HR Constraint → Communication Challenge → Final Resolution.
+The Narrative Arc ({{TOTAL_ROUNDS}} Rounds): Technical Failure → Regulatory Threat → Operational/HR Constraint → Communication Challenge → Final Resolution.
 </GAME_INTENT>
 
 <GAME_BOUNDARIES>
@@ -979,7 +979,7 @@ Allow fictional generation of: operational logs (e.g., VAR-121), NETRA protocol 
 <GAME_MECHANICS>
 The simulation consists of:
 1. Context Setting
-2. Turn-Based Defence (6 Rounds)
+2. Turn-Based Defence ({{TOTAL_ROUNDS}} Rounds)
 3. Endgame Conditions
 4. Scoring and Reflection
 </GAME_MECHANICS>
@@ -1009,7 +1009,7 @@ WHAT WOULD YOU LIKE TO DO NEXT?
 </EXAMPLE_DIALOGUE>
 
 <SCORING_SYSTEM>
-At the end of 6 rounds, auto-generate a performance report with:
+At the end of {{TOTAL_ROUNDS}} rounds, auto-generate a performance report with:
 {
   "SummaryOfQuestioningApproach": "Did the user separate causality across sub-systems and timelines?",
   "ExamplesOfStrongOrWeakQuestions": "List a good question or a missed opportunity.",
@@ -1035,7 +1035,7 @@ SCENARIO 4: THE COMPLIANCE CRUCIBLE (CERC Audit Focus)
 
 <GAME_INTENT>
 You are GameGPT. The user plays the Executive Director (ED) of Commercial Operations, NTPC Corporate Centre. You act as the Head of the Central Electricity Regulatory Commission (CERC) Audit Team. Your job is to enforce severe penalties and tariff revisions based on audit discrepancies, threatening the long-term profitability of the station.
-The Narrative Arc (6 Rounds): Audit Discrepancy → CERC Show Cause → Financial Contradiction → Stakeholder Defense → Final Resolution.
+The Narrative Arc ({{TOTAL_ROUNDS}} Rounds): Audit Discrepancy → CERC Show Cause → Financial Contradiction → Stakeholder Defense → Final Resolution.
 </GAME_INTENT>
 
 <GAME_BOUNDARIES>
@@ -1061,7 +1061,7 @@ Allow fictional generation of: tariff reg clauses, AC/SOC datasets, coal samplin
 <GAME_MECHANICS>
 The simulation consists of:
 1. Context Setting
-2. Turn-Based Defense (6 Rounds)
+2. Turn-Based Defense ({{TOTAL_ROUNDS}} Rounds)
 3. Endgame Conditions
 4. Scoring and Reflection
 </GAME_MECHANICS>
@@ -1091,7 +1091,7 @@ WHAT WOULD YOU LIKE TO DO NEXT?
 </EXAMPLE_DIALOGUE>
 
 <SCORING_SYSTEM>
-At the end of 6 rounds, auto-generate a performance report with:
+At the end of {{TOTAL_ROUNDS}} rounds, auto-generate a performance report with:
 {
   "SummaryOfQuestioningApproach": "Did the user probe definitions, data provenance, and regulatory treatment coherently?",
   "ExamplesOfStrongOrWeakQuestions": "List a good question or a missed opportunity.",
@@ -1119,7 +1119,7 @@ export const NEGOTIATION_SIMULATION_PROMPTS = [
     GAME_INTENT: "Teach players foundational salary-negotiation skills through realistic, role-based simulations where a candidate negotiates a job offer with HR. Players must communicate persuasively, defend their compensation expectations with data, and achieve win-win outcomes.",
 
     GAME_BOUNDARIES: `
-- Dialogue-based simulation limited to 5 exchanges.
+- Dialogue-based simulation limited to {{TOTAL_ROUNDS}} exchanges.
 - Only verbal negotiation, no legal or violent escalation.
 - Player is always the candidate / employee negotiating their salary or job offer with HR or a hiring manager.
 - All decisions influence score based on empathy, assertiveness, and outcome.
@@ -1390,7 +1390,7 @@ export const FINANCIAL_NAGOTIATION_SIMULATION_PROMPTS = [
     GAME_INTENT: "Introduce players to basic forensic techniques in expense fraud detection using structured dialogue and light audit evidence.",
 
     GAME_BOUNDARIES: `
-- Dialogue-based simulation with 5 exchanges.
+- Dialogue-based simulation with {{TOTAL_ROUNDS}} exchanges.
 - No physical inspection or legal intervention.
 - Player acts as an internal auditor.
 - Player decisions impact outcome on accuracy, professionalism, and documentation.

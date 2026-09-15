@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CRITICAL_THINKING_SIMULATION_PROMPT } from '@/utils/prompts';
 import { runAI } from '@/utils/aiClient';
+import { SIMULATION_ROUNDS, roundOverrideInstruction, withRoundCount } from '@/config/simulationRounds';
+
+const TOTAL_ROUNDS = SIMULATION_ROUNDS['critical-thinking'];
 
 export async function POST(request: NextRequest) {
   try {
@@ -19,7 +22,10 @@ export async function POST(request: NextRequest) {
         // Default to Maggi Crisis
         systemPrompt = `${CRITICAL_THINKING_SIMULATION_PROMPT}\n\nIMPORTANT: Use ONLY Scenario 1: The Maggi Crisis. You are the FSSAI Head, and the user is the CEO of Nestlé India.`;
       }
-      
+
+      // Round count is configured in src/config/simulationRounds.ts
+      systemPrompt = `${withRoundCount(systemPrompt, TOTAL_ROUNDS)}\n\n${roundOverrideInstruction(TOTAL_ROUNDS, 'round')}`;
+
       const content = await runAI(
         [
           {

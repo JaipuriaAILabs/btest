@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { FINANCIAL_NAGOTIATION_SIMULATION_PROMPTS } from '@/utils/prompts';
 import { runAI } from '@/utils/aiClient';
+import { SIMULATION_ROUNDS, withRoundCount } from '@/config/simulationRounds';
 
 export const maxDuration = 60;
+
+const TOTAL_TURNS = SIMULATION_ROUNDS['financial-negotiation'];
 
 export async function POST(request: NextRequest) {
   console.log('Generating Financial Investigation simulation');
@@ -39,6 +42,7 @@ Generate a realistic financial investigation scenario that:
 6. Maintains professional audit/forensic investigation tone
 
 The scenario should be immersive, educational, and challenging while remaining realistic and professional.
+The investigation runs for ${TOTAL_TURNS} turns in total — pace the opening so the case has room to develop across all of them.
 
 Start the scenario with context setting and your role, then present the initial situation that requires investigation.
 `;
@@ -51,11 +55,11 @@ Start the scenario with context setting and your role, then present the initial 
         [
           {
             role: 'system',
-            content: systemPrompt,
+            content: withRoundCount(systemPrompt, TOTAL_TURNS),
           },
           {
             role: 'user',
-            content: `Generate a ${selectedScenario.SCENARIO_GENERATION.includes('Beginner') ? 'Beginner' : 
+            content: `Generate a ${selectedScenario.SCENARIO_GENERATION.includes('Beginner') ? 'Beginner' :
                                     selectedScenario.SCENARIO_GENERATION.includes('Intermediate') ? 'Intermediate' : 
                                     'Advanced'} level financial investigation scenario.`,
           }

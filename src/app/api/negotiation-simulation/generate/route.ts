@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { NEGOTIATION_SIMULATION_PROMPTS } from '@/utils/prompts';
 import { runAI } from '@/utils/aiClient';
+import { SIMULATION_ROUNDS, withRoundCount } from '@/config/simulationRounds';
 
 export const maxDuration = 60; // Maximum allowed duration for Vercel hobby plan
+
+const TOTAL_TURNS = SIMULATION_ROUNDS.negotiation;
 
 export async function POST(request: NextRequest) {
   console.log('Generating new Negotiation simulation');
@@ -62,18 +65,18 @@ WHAT MUST NOT CHANGE:
 - The negotiation TYPE defined by LOCKED SCENARIO TYPE
 - The player's role (as specified in GAME_BOUNDARIES)
 - The counter-party's role (as specified in GAME_BOUNDARIES)
-- The structure: 5 turns, 4 dialogue options (A, B, C, D)
+- The structure: ${TOTAL_TURNS} turns, 4 dialogue options (A, B, C, D)
 
 ==========================
 OUTPUT FORMAT:
-Start with the scenario setup, then present 4 dialogue options (A, B, C, D) for Turn 1 of 5. Format clearly with the scenario description followed by choice options.
+Start with the scenario setup, then present 4 dialogue options (A, B, C, D) for Turn 1 of ${TOTAL_TURNS}. Format clearly with the scenario description followed by choice options.
 `;
 
       const simulationText = await runAI(
         [
           {
             role: 'system',
-            content: negotiationPrompt,
+            content: withRoundCount(negotiationPrompt, TOTAL_TURNS),
           },
           {
             role: 'user',

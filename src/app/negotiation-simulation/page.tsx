@@ -6,6 +6,7 @@ import { useGameSession } from '@/lib/gameSession';
 import { updateUserStatsOnGameStart } from '@/lib/firestore';
 import { useAuth } from '@/contexts/AuthContext';
 import GameHeader from '@/components/ui/GameHeader';
+import { SIMULATION_ROUNDS } from '@/config/simulationRounds';
 
 interface SubGame {
   id: number;
@@ -289,7 +290,7 @@ export default function NegotiationSimulationPage() {
             {/* Footer Info */}
             <div className={`mt-12 text-center ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
               <p className="text-sm">
-                Each simulation takes 5-10 minutes and includes 5 negotiation rounds with performance feedback
+                Each simulation takes 5-10 minutes and includes {SIMULATION_ROUNDS.negotiation} negotiation rounds with performance feedback
               </p>
             </div>
           </div>

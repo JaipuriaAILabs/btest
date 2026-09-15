@@ -1,8 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import { FORENSIC_AUDIT_SIMULATION_PROMPT } from '@/utils/prompts';
 import { runAI } from '@/utils/aiClient';
+import { SIMULATION_ROUNDS, roundOverrideInstruction, withRoundCount } from '@/config/simulationRounds';
 
 export const maxDuration = 60;
+
+const TOTAL_ROUNDS = SIMULATION_ROUNDS['forensic-audit'];
+const AUDIT_PROMPT = withRoundCount(FORENSIC_AUDIT_SIMULATION_PROMPT, TOTAL_ROUNDS);
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,7 +26,7 @@ export async function POST(request: NextRequest) {
         [
           {
             role: "system",
-            content: FORENSIC_AUDIT_SIMULATION_PROMPT
+            content: AUDIT_PROMPT
           },
           {
             role: "system",
@@ -59,16 +63,20 @@ Generate a helpful hint for the CFO's investigation.`
         [
           {
             role: "system",
-            content: FORENSIC_AUDIT_SIMULATION_PROMPT
+            content: AUDIT_PROMPT
           },
           {
             role: "system",
             content: "You are the forensic auditor responding to the CFO's inquiry. Provide specific, technical evidence details that a real auditor would discover. Include timestamps, system IDs, amounts, and procedural violations. End with 'WHAT WOULD YOU LIKE TO REVIEW NEXT?' unless it's a final position submission."
           },
           {
+            role: "system",
+            content: roundOverrideInstruction(TOTAL_ROUNDS, 'round')
+          },
+          {
             role: "user",
             content: `Case: ${caseTitle}
-Round: ${currentRound}/5
+Round: ${currentRound}/${TOTAL_ROUNDS}
 CFO Action: ${action}
 CFO Input: ${input || 'No additional input'}
 Context: ${actionContext[action as keyof typeof actionContext] || 'CFO is investigating the audit findings'}
@@ -122,8 +130,10 @@ Generate the auditor's response with specific forensic evidence details.`
       }
     }
     
-    // Determine if game should end
-    const gameEnded = currentRound >= 4 || action === 'submit_final_position';
+    // Determine if game should end.
+    // Was previously hardcoded to `>= 4` while the client and prompt both said 5,
+    // which ended the case one round early. Now driven by the shared config.
+    const gameEnded = currentRound >= TOTAL_ROUNDS || action === 'submit_final_position';
     let outcome, finalStatement;
     
     if (gameEnded) {
@@ -133,7 +143,7 @@ Generate the auditor's response with specific forensic evidence details.`
           [
             {
               role: "system",
-              content: FORENSIC_AUDIT_SIMULATION_PROMPT
+              content: AUDIT_PROMPT
             },
             {
               role: "system",

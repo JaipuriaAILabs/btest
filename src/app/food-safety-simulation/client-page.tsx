@@ -8,6 +8,9 @@ import GameHeader from '@/components/ui/GameHeader';
 import { handleGameEnd, useGameSession } from '@/lib/gameSession';
 import { updateUserStatsOnGameStart } from '@/lib/firestore';
 import { useAuth } from '@/contexts/AuthContext';
+import { SIMULATION_ROUNDS } from '@/config/simulationRounds';
+
+const TOTAL_ROUNDS = SIMULATION_ROUNDS['critical-thinking'];
 
 
 
@@ -43,7 +46,7 @@ export default function FoodSafetySimulationClientPage() {
     scenario: '',
     interactions: [],
     currentRound: 0,
-    maxRounds: 5,
+    maxRounds: TOTAL_ROUNDS,
     gameStarted: false,
     gameEnded: false,
     scenarioSelected: false,
@@ -59,12 +62,11 @@ export default function FoodSafetySimulationClientPage() {
   }, []);
 
   const selectScenario = (scenario: 'maggi' | 'stranded_asset' | 'reliability_paradox' | 'compliance_crucible') => {
-    let maxRounds = 5; // default for all scenarios now set to 5
     setGameState(prev => ({
       ...prev,
       selectedScenario: scenario,
       scenarioSelected: true,
-      maxRounds: maxRounds
+      maxRounds: TOTAL_ROUNDS
     }));
   };
 
@@ -301,7 +303,7 @@ export default function FoodSafetySimulationClientPage() {
       scenario: '',
       interactions: [],
       currentRound: 0,
-      maxRounds: 5,
+      maxRounds: TOTAL_ROUNDS,
       gameStarted: false,
       gameEnded: false,
       scenarioSelected: false,
@@ -315,6 +317,10 @@ export default function FoodSafetySimulationClientPage() {
   if (!mounted) {
     return null;
   }
+
+  // The Maggi scenario is scored out of 5 per parameter, the three NTPC scenarios out of 10
+  // (see the assessment prompts in the analyze route). Display must match the scale used.
+  const scoreScale = gameState.selectedScenario === 'maggi' || !gameState.selectedScenario ? 5 : 10;
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-cyan-50 via-teal-50 to-blue-50 dark:from-gray-900 dark:via-cyan-900 dark:to-teal-900">
@@ -370,7 +376,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'CEO, Nestlé India'],
                         ['Opponent', 'Head of FSSAI'],
                         ['Stakes', '38,000 tons of product, nationwide ban'],
-                        ['Rounds', '5 exchanges'],
+                        ['Rounds', `${TOTAL_ROUNDS} exchanges`],
                       ],
                       desc:
                         'The FSSAI has issued a nationwide ban claiming excess lead and MSG. Use critical thinking to challenge their evidence and save your product.',
@@ -388,7 +394,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'ED, Planning & Strategy'],
                         ['Opponent', 'RE Investment Board'],
                         ['Stakes', '₹2,000 Crore R&M decision, ESG rating'],
-                        ['Rounds', '5 exchanges'],
+                        ['Rounds', `${TOTAL_ROUNDS} exchanges`],
                       ],
                       desc:
                         'A 25-year-old thermal unit needs ₹2,000 Cr R&M. The RE Board argues for retirement in favor of a Solar-Wind Hybrid Park. Defend your thermal asset.',
@@ -406,7 +412,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'ED, Operations (Vindyachal)'],
                         ['Opponent', 'Corporate Centre Regulatory'],
                         ['Stakes', '₹750 Crore penalty, ABT suspension'],
-                        ['Rounds', '5 exchanges'],
+                        ['Rounds', `${TOTAL_ROUNDS} exchanges`],
                       ],
                       desc:
                         'A 660 MW unit trip blamed on maintenance lapse. Corporate Centre demands ₹750 Cr penalty. Question the causality and defend your operations team.',
@@ -424,7 +430,7 @@ export default function FoodSafetySimulationClientPage() {
                         ['Role', 'ED, Commercial Operations'],
                         ['Opponent', 'CERC Audit Team'],
                         ['Stakes', '₹500 Crore tariff penalty, efficiency downgrade'],
-                        ['Rounds', '5 exchanges'],
+                        ['Rounds', `${TOTAL_ROUNDS} exchanges`],
                       ],
                       desc:
                         'CERC claims Auxiliary Consumption breach at Farakka. Face ₹500 Cr retrospective penalty. Challenge their methodology and data assumptions.',
@@ -548,12 +554,12 @@ export default function FoodSafetySimulationClientPage() {
                     <div className="space-y-2">
                       <div className="text-center p-2 bg-cyan-50 dark:bg-cyan-900/20 rounded">
                         <p className="text-sm text-cyan-700 dark:text-cyan-300">
-                          Insightfulness: <span className="font-bold">{gameState.scores.insightfulness}/10</span>
+                          Insightfulness: <span className="font-bold">{gameState.scores.insightfulness}/{scoreScale}</span>
                         </p>
                       </div>
                       <div className="text-center p-2 bg-cyan-50 dark:bg-cyan-900/20 rounded">
                         <p className="text-sm text-cyan-700 dark:text-cyan-300">
-                          Evidence Evaluation: <span className="font-bold">{gameState.scores.evidenceEvaluation}/10</span>
+                          Evidence Evaluation: <span className="font-bold">{gameState.scores.evidenceEvaluation}/{scoreScale}</span>
                         </p>
                       </div>
                     </div>
@@ -756,13 +762,13 @@ export default function FoodSafetySimulationClientPage() {
                     <div>
                       <p className="text-sm font-semibold text-gray-600 dark:text-gray-400">Insightfulness:</p>
                       <p className="text-lg font-bold text-cyan-600">
-                        {gameState.scores?.insightfulness || 0}/10
+                        {gameState.scores?.insightfulness || 0}/{scoreScale}
                       </p>
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-gray-600 dark:text-gray-400">Evidence Evaluation:</p>
                       <p className="text-lg font-bold text-cyan-600">
-                        {gameState.scores?.evidenceEvaluation || 0}/10
+                        {gameState.scores?.evidenceEvaluation || 0}/{scoreScale}
                       </p>
                     </div>
                     <div>

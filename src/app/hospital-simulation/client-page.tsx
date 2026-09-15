@@ -10,6 +10,9 @@ import ReactMarkdown from 'react-markdown';
 import GameHeader from '@/components/ui/GameHeader';
 import { useGameSession, handleGameEnd } from '@/lib/gameSession';
 import { calculateSimulationScore, formatFinalScores } from '@/utils/scoring';
+import { SIMULATION_ROUNDS } from '@/config/simulationRounds';
+
+const TOTAL_ROUNDS = SIMULATION_ROUNDS.hospital;
 
 // Define props for the component
 interface HospitalSimulationClientProps {
@@ -99,8 +102,11 @@ const HospitalSimulationClient: React.FC<HospitalSimulationClientProps> = ({
     // Reset options for the latest message only
     setOptions([]);
     
-    // Parse round number from content
-    const roundMatch = content.match(/🩺 Round (\d+)\/5/);
+    // Parse round number from content.
+    // The denominator is matched loosely on purpose: the round count is configured in
+    // src/config/simulationRounds.ts, so this must not break if the AI echoes a
+    // different total than the client expects.
+    const roundMatch = content.match(/🩺 Round (\d+)\s*\/\s*\d+/);
     if (roundMatch && roundMatch[1]) {
       setCurrentRound(parseInt(roundMatch[1]));
     }
@@ -448,8 +454,7 @@ const HospitalSimulationClient: React.FC<HospitalSimulationClientProps> = ({
     }
     
     // Fallback scoring logic if no content is found
-    const maxRounds = 5;
-    const completionBonus = (currentRound / maxRounds) * 60; // 60% for completion
+    const completionBonus = (currentRound / TOTAL_ROUNDS) * 60; // 60% for completion
     return Math.min(100, Math.max(0, Math.round(completionBonus)));
   };
   
@@ -465,7 +470,7 @@ const HospitalSimulationClient: React.FC<HospitalSimulationClientProps> = ({
               </div>
             )}
             <div className={`px-3 py-1 rounded-full text-sm ${theme === 'dark' ? 'bg-gray-700 text-white' : 'bg-gray-200 text-gray-700'}`}>
-              Round: {currentRound}/5
+              Round: {currentRound}/{TOTAL_ROUNDS}
             </div>
           </div>
           
