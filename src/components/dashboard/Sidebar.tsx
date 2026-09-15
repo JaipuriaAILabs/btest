@@ -60,7 +60,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         <div className="flex flex-col h-full">
           <div className="flex items-center ml-8 mt-2">
             <Link href="/" className="flex items-center">
-              <Image src="/img.png" alt="Parasmani Logo" width={80} height={80} className="cursor-pointer" priority/>
+              <Image src="/img.png" alt="Aima Logo" width={80} height={80} className="cursor-pointer" priority/>
               {/* <span className="ml-2 text-xl font-bold text-white">Simulation</span> */}
             </Link>
           </div>
